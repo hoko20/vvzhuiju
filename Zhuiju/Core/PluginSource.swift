@@ -345,13 +345,13 @@ final class PluginSource: VideoSource {
                 }
             }
             if byId.isEmpty { return items }
-            var out: [Any] = []
+            var result: [Any] = []
             for raw in items {
                 guard let d = raw as? [String: Any] else { continue }
                 let k = FetchUtil.str(d["id"])
-                out.append(byId[k] ?? d)
+                result.append(byId[k] ?? d)
             }
-            return out.isEmpty ? items : out
+            return result.isEmpty ? items : result
         } catch {
             AppLog.w("PLUGIN", "\(manifest.id) 批量回查失败，保留无封面列表：\(error.localizedDescription)")
             return items

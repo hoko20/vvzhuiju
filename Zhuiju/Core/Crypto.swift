@@ -97,7 +97,7 @@ enum Crypto {
         crypt(kCCDecrypt, ecb: false, key: key, iv: iv, input: data, padding: padding)
     }
 
-    private static func crypt(_ op: CCOperation, ecb: Bool, key: Data, iv: Data?, input: Data, padding: Bool = true) -> Data? {
+    private static func crypt(_ op: Int, ecb: Bool, key: Data, iv: Data?, input: Data, padding: Bool = true) -> Data? {
         guard !input.isEmpty else { return Data() }
         var out = Data(count: input.count + 16)
         var moved = 0
@@ -110,13 +110,13 @@ enum Crypto {
                 key.withUnsafeBytes { keyBuf in
                     if let iv {
                         return iv.withUnsafeBytes { ivBuf in
-                            CCCrypt(op, CCAlgorithm(kCCAlgorithmAES), options,
+                            CCCrypt(CCOperation(op), CCAlgorithm(kCCAlgorithmAES), options,
                                     keyBuf.baseAddress, key.count, ivBuf.baseAddress,
                                     inBuf.baseAddress, input.count,
                                     outBuf.baseAddress, out.count, &moved)
                         }
                     } else {
-                        return CCCrypt(op, CCAlgorithm(kCCAlgorithmAES), options,
+                        return CCCrypt(CCOperation(op), CCAlgorithm(kCCAlgorithmAES), options,
                                        keyBuf.baseAddress, key.count, nil,
                                        inBuf.baseAddress, input.count,
                                        outBuf.baseAddress, out.count, &moved)

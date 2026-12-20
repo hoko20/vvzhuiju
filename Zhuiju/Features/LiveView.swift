@@ -55,9 +55,9 @@ struct LiveView: View {
                 set: { if !$0 { pickerChannel = nil } }
             ), titleVisibility: .visible) {
                 if let ch = pickerChannel {
-                    ForEach(Array(ch.lines.enumerated()), id: \.offset) { idx, line in
+                    ForEach(ch.lines.indices, id: \.self) { idx in
                         Button("线路 \(idx + 1)") {
-                            play = LivePlayRequest(channel: ch, line: line)
+                            play = LivePlayRequest(channel: ch, line: ch.lines[idx])
                             pickerChannel = nil
                         }
                     }

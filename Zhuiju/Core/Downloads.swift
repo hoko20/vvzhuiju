@@ -43,7 +43,8 @@ final class Downloader {
     private init() {}
 
     func run(itemID: String) async {
-        guard let item = await MainActor.run({ DownloadStore.shared.item(itemID) }) else { return }
+        let item = await MainActor.run { DownloadStore.shared.item(itemID) }
+        guard let item else { return }
         guard item.state != .done else { return }
 
         await MainActor.run {

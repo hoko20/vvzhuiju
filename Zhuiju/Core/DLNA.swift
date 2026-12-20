@@ -1,6 +1,7 @@
 ﻿import Foundation
 import Darwin
 import Combine
+import SwiftUI
 
 struct DLNADevice: Identifiable, Hashable {
     var id: String { location }
@@ -121,14 +122,14 @@ final class DLNAManager: ObservableObject {
         let name = firstMatch(xml, "<friendlyName>([^<]+)</friendlyName>") ?? "DLNA 设备"
         let control = firstMatch(xml,
             "<service>(?:(?!</service>).)*AVTransport(?:(?!</service>).)*<controlURL>([^<]+)</controlURL>",
-            options: [.regularExpression, .dotMatchesLineSeparators]) ?? ""
+            options: [.dotMatchesLineSeparators]) ?? ""
         guard !control.isEmpty else { return nil }
         let absolute = URL(string: control, relativeTo: url)?.absoluteString ?? control
         return DLNADevice(name: name, location: location, controlURL: absolute)
     }
 
     nonisolated private static func firstMatch(_ text: String, _ pattern: String,
-                                               options: NSRegularExpression.Options = [.regularExpression]) -> String? {
+                                               options: NSRegularExpression.Options = []) -> String? {
         guard let re = try? NSRegularExpression(pattern: pattern, options: options),
               let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               m.numberOfRanges > 1,

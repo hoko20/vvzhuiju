@@ -110,7 +110,7 @@ struct PlayerView: View {
                             .tint(AppColor.accent)
                         Button("换条线路") {
                             showLines = true
-                            withAnimation { error = nil }
+                            withAnimation { self.error = nil }
                         }
                         .buttonStyle(.bordered)
                         .tint(.white)
