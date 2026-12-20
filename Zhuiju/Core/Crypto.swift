@@ -145,7 +145,12 @@ enum Crypto {
             kSecAttrKeySizeInBits as String: n.count * 8
         ]
         var err: Unmanaged<CFError>?
-        guard let key = SecKeyCreateWithData(spki as CFData, attrs as CFDictionary, &err) else { return nil }
+        // iOS 对 RSA 公钥的接受格式历史上两套都出现过：先按 PKCS#1 试，再退回 SPKI。
+        var key = SecKeyCreateWithData(pkcs1 as CFData, attrs as CFDictionary, &err)
+        if key == nil {
+            key = SecKeyCreateWithData(spki as CFData, attrs as CFDictionary, &err)
+        }
+        guard let key else { return nil }
         let maxLen = SecKeyGetBlockSize(key) - 11
         guard data.count <= maxLen else { return nil }
         guard let cipher = SecKeyCreateEncryptedData(key, .rsaEncryptionPKCS1, data as CFData, &err) else { return nil }

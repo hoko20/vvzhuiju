@@ -19,6 +19,7 @@ final class DLNAManager: ObservableObject {
 
     private init() {}
 
+    @MainActor
     func discover() async {
         if discovering { return }
         discovering = true

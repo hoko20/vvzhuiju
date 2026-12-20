@@ -45,9 +45,16 @@ final class SourceRegistry: ObservableObject {
         if let saved = UserDefaults.standard.string(forKey: currentKey),
            sources.contains(where: { $0.id == saved }) {
             currentID = saved
-        } else if let first = sources.first {
-            currentID = first.id
+        } else {
+            currentID = preferredDefaultID
         }
+    }
+
+    /// 默认选「常用」里的橘汁；没有就取第一个常用源，再退到第一个源。
+    private var preferredDefaultID: String {
+        if let z = sources.first(where: { $0.id == "zhuiju" }) { return z.id }
+        if let c = sources.first(where: { $0.group == "常用" }) { return c.id }
+        return sources.first?.id ?? ""
     }
 
     var current: (any VideoSource)? {
@@ -75,7 +82,7 @@ final class SourceRegistry: ObservableObject {
         currentID = id
         UserDefaults.standard.set(id, forKey: currentKey)
         if let m = source(id: id) as? MacCMSSource, m.categories.count <= 1 {
-            Task {
+            Task { @MainActor in
                 await m.ensureCategories()
                 self.categoriesVersion += 1
             }
@@ -83,6 +90,7 @@ final class SourceRegistry: ObservableObject {
     }
 
     /// 自建源第一次出现时把分类补齐。
+    @MainActor
     func loadCustomCategories() async {
         var changed = false
         for s in sources {
@@ -131,6 +139,7 @@ final class SourceRegistry: ObservableObject {
 
     // MARK: - 刷新
 
+    @MainActor
     func refresh() async {
         if isRefreshing { return }
         isRefreshing = true
@@ -185,7 +194,7 @@ final class SourceRegistry: ObservableObject {
                 cachedPlugins = built
                 rebuild()
                 if !sources.contains(where: { $0.id == currentID }) {
-                    currentID = sources.first?.id ?? ""
+                    currentID = preferredDefaultID
                     UserDefaults.standard.set(currentID, forKey: currentKey)
                 }
                 status = "已加载 \(built.count) 个在线源" + (custom.isEmpty ? "" : " + \(custom.count) 个自建")
