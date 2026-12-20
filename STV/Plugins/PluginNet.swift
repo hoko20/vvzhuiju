@@ -589,6 +589,25 @@ final class PluginDomainAuthorizer {
         )
     }
 
+    /// Image-class request（封面、详情图）：默认静默放行，不再每换一个图床就弹一次确认。
+    ///
+    /// 图片是只读 GET，不带请求体和凭证，弹窗收益很低——4K 追剧的源经常换图片 CDN，翻一页列表能弹好几次。
+    /// 放行的规则写进该插件的 `extraDomains`，在「插件详情 → 域名权限」里可见、可撤销；
+    /// 关掉「自动信任图片域名」开关后，回到逐个确认的老行为。
+    nonisolated static func ensureImageHost(pluginID: String, pluginName: String, host: String) async -> Bool {
+        if storeMatchingRule(pluginID: pluginID, host: host) != nil { return true }
+        guard PluginInstaller.autoTrustImageHosts else {
+            return await requestApprovalAsync(pluginID: pluginID, pluginName: pluginName, host: host)
+        }
+        guard let exact = DomainRule(host), !exact.wildcard, !NetGuard.isIPLiteral(exact.suffix) else { return false }
+        if PluginFixtures.responder == nil {
+            let blocked = await Task.detached { NetGuard.resolvesToBlocked(exact.suffix) }.value
+            if blocked { return false }
+        }
+        let rule = DomainRule.suggestedWildcard(for: exact.suffix) ?? exact.suffix
+        return await MainActor.run { PluginStore.shared.addDomain(pluginID, rule, auto: true) }
+    }
+
     private static func storeMatchingRule(pluginID: String, host: String) -> String? {
         guard let rec = PluginStore.snapshot(pluginID) else { return nil }
         for raw in (rec.manifest.httpDomains + rec.manifest.mediaDomains + rec.extraDomains) {

@@ -138,7 +138,8 @@ enum PluginMedia {
             throw ProviderError.invalid("图片域名未授权：\(r.url.host ?? "")")
         }
         if !policy.allows(host) {
-            let granted = await PluginDomainAuthorizer.requestApprovalAsync(
+            // 图片域名默认静默信任（写进 extraDomains，可在插件详情撤销），关掉开关则回到弹窗确认。
+            let granted = await PluginDomainAuthorizer.ensureImageHost(
                 pluginID: r.plugin,
                 pluginName: rec.manifest.name,
                 host: host
@@ -896,13 +897,16 @@ struct JSVideoProvider: SiteProvider {
         guard let list = raw as? [[String: Any]], !list.isEmpty else { return [] }
         var rec = PluginStore.snapshot(pluginID)
         var policy = DomainPolicy((rec?.manifest.mediaDomains ?? []) + (rec?.manifest.httpDomains ?? []) + (rec?.extraDomains ?? []))
-        func ensureHostAllowed(_ host: String) async -> Bool {
+        func ensureHostAllowed(_ host: String, image: Bool = false) async -> Bool {
             if policy.allows(host) { return true }
-            let granted = await PluginDomainAuthorizer.requestApprovalAsync(
-                pluginID: pluginID,
-                pluginName: rec?.manifest.name ?? pluginID,
-                host: host
-            )
+            // 图片走静默信任（可在插件详情撤销）；视频/音频等仍逐个确认。
+            let name = rec?.manifest.name ?? pluginID
+            let granted: Bool
+            if image {
+                granted = await PluginDomainAuthorizer.ensureImageHost(pluginID: pluginID, pluginName: name, host: host)
+            } else {
+                granted = await PluginDomainAuthorizer.requestApprovalAsync(pluginID: pluginID, pluginName: name, host: host)
+            }
             if granted, let refreshed = PluginStore.snapshot(pluginID) {
                 rec = refreshed
                 policy = DomainPolicy(refreshed.manifest.mediaDomains + refreshed.manifest.httpDomains + refreshed.extraDomains)
@@ -922,7 +926,7 @@ struct JSVideoProvider: SiteProvider {
             case "image":
                 let u = PluginOut.url(item["url"])
                 guard let url = URL(string: u), let host = url.host?.lowercased(), url.scheme == "https" || url.scheme == "http",
-                      !NetGuard.isIPLiteral(host), await ensureHostAllowed(host) else { continue }
+                      !NetGuard.isIPLiteral(host), await ensureHostAllowed(host, image: true) else { continue }
                 let caption = PluginOut.s(item["caption"], max: 300).nilIfEmpty
                 if let caption, ContentFilter.isBlocked([caption]) { continue }
                 let ref = PluginMedia.ref(plugin: pluginID, url: u, headers: PluginOut.headers(item["headers"]), transform: PluginOut.transform(item["transform"]))

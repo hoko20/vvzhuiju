@@ -569,10 +569,10 @@ struct PluginDetailView: View {
                 if let settings = p.manifest.settings, !settings.isEmpty {
                     DSSection("设置") { ForEach(settings) { s in settingRow(p, s) } }
                 }
-                DSSection("可访问的域名", footer: "站点换了新镜像时，可以在这里手动授权新域名（只允许 example.com 或 *.example.com）。") {
+                DSSection("可访问的域名", footer: "站点换了新镜像时，可以在这里手动授权新域名（只允许 example.com 或 *.example.com）。带箭头图标的条目是加载封面/图片时自动放行的图床，随时可以移除。") {
                     ForEach(p.manifest.httpDomains, id: \.self) { DSRow($0, icon: "globe") }
                     ForEach(p.extraDomains, id: \.self) { d in
-                        DSRow(title: d, icon: "globe.badge.chevron.backward", subtitle: "你添加的") {
+                        DSRow(title: d, icon: "globe.badge.chevron.backward", subtitle: "已授权（含图片域名自动放行）") {
                             Button { store.removeDomain(id, d) } label: { MiniButtonLabel(title: "移除", tint: DSTone.danger, ground: DSTone.dangerSoft) }.buttonStyle(PressScale())
                         }
                     }

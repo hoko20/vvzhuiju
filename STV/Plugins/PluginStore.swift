@@ -280,12 +280,14 @@ final class PluginStore: ObservableObject {
         PluginRuntime.unload(id)
     }
 
-    func addDomain(_ id: String, _ domain: String) -> Bool {
+    /// Adds a domain rule. `auto == true` means it was granted silently for image URLs (no dialog),
+    /// so the log line says so — the rule otherwise behaves exactly like a user-granted one.
+    func addDomain(_ id: String, _ domain: String, auto: Bool = false) -> Bool {
         guard let r = DomainRule(domain) else { return false }
         guard plugin(id) != nil else { return false }
         mutate(id) { if !$0.extraDomains.contains(r.text) { $0.extraDomains.append(r.text) } }
         PluginDomainAuthorizer.shared.clearDenials(for: id)
-        PluginLog.add(id, "用户授权新域名 \(r.text)")
+        PluginLog.add(id, (auto ? "自动放行图片域名 " : "用户授权新域名 ") + r.text)
         PluginRuntime.grantDomainInPlace(id, r.text)
         BoardCache.shared.invalidate(pluginID: id)
         Catalog.invalidate(pluginID: id)
@@ -576,6 +578,15 @@ enum PluginInstaller {
     static var allowInsecureURLs: Bool {
         get { UserDefaults.standard.bool(forKey: allowInsecureKey) }
         set { UserDefaults.standard.set(newValue, forKey: allowInsecureKey) }
+    }
+
+    static let autoTrustImageHostsKey = "stv.plugins.autoTrustImageHosts"
+    /// Default ON: 只读的图片请求（封面、详情图）遇到未声明域名时静默放行，避免每换一个图床就弹一次确认。
+    /// 放行的规则会写进该插件的 `extraDomains`，在「插件详情 → 域名权限」里能看到并随时撤销；
+    /// 关掉后恢复逐个弹窗确认。
+    static var autoTrustImageHosts: Bool {
+        get { UserDefaults.standard.object(forKey: autoTrustImageHostsKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: autoTrustImageHostsKey) }
     }
     static func checkedDownloadURL(_ value:String) throws -> URL {
         guard let url=URL(string:value), let scheme=url.scheme?.lowercased(), scheme=="https" || scheme=="http", let host=url.host, !host.isEmpty else {

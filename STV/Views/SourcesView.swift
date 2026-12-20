@@ -65,6 +65,16 @@ struct SourcesView: View {
                     DSSection("插件", separatorInset: 58) {
                         DSLinkRow("插件管理", route: Route.plugins, icon: "puzzlepiece.extension", subtitle: "导入 .idjplugin 插件、订阅与账号登录")
                             .accessibilityIdentifier("sources.plugins")
+                        DSToggleRow(
+                            "自动信任图片域名",
+                            isOn: Binding(
+                                get: { PluginInstaller.autoTrustImageHosts },
+                                set: { PluginInstaller.autoTrustImageHosts = $0 }
+                            ),
+                            icon: "photo.badge.checkmark",
+                            subtitle: "封面/详情图遇到没声明过的图床时直接放行，不再逐个弹窗；放行的域名会记在「插件详情 → 域名权限」，可随时删掉。关掉后恢复确认"
+                        )
+                        .accessibilityIdentifier("sources.autoTrustImages")
                     }
                     let adultPlugins = pluginStore.plugins.filter { $0.manifest.adult && [.video, .shortdrama, .live].contains($0.manifest.type) }
                     let adultTotal = adultPlugins.count
