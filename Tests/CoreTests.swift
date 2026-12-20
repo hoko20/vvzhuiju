@@ -48,4 +48,22 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(m.canBrowse)
         XCTAssertTrue(m.canSearch)
     }
+
+    /// 用 4K追剧 的真实 index.json 校验清单解析与逐条校验。
+    func testRealIndexFixture() throws {
+        let bundle = Bundle(for: CoreTests.self)
+        guard let url = bundle.url(forResource: "index", withExtension: "json") else {
+            return XCTFail("测试夹具 index.json 没有打进测试包")
+        }
+        let text = try String(contentsOf: url, encoding: .utf8)
+        let list = try SourceRegistry.parseIndex(text, scripts: [:], requireScript: false)
+        XCTAssertEqual(list.count, 24, "启用的源应当是 24 个")
+        for m in list {
+            XCTAssertNil(m.validate(), "\(m.id) 校验失败")
+            XCTAssertTrue(m.script.hasPrefix("config/plugins/"), "\(m.id) script 路径不对")
+        }
+        let groups = Dictionary(grouping: list, by: { $0.groupTitle }).mapValues { $0.count }
+        XCTAssertEqual(groups["常用"], 3)
+        XCTAssertEqual(groups["需系统代理"], 4)
+    }
 }

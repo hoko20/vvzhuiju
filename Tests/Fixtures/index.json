@@ -1,0 +1,2324 @@
+{
+  "_comment": "远程插件源索引。改完推到 main 分支，用户下次启动 App 自动生效，无需发版。格式说明见 config/plugins/README.md。",
+  "schema": 1,
+  "plugins": [
+    {
+      "id": "bofeng",
+      "name": "大师兄 · 暴风",
+      "baseUrl": "https://bfzyapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": false,
+      "description": "直连采集接口，线路直出 m3u8，无弹幕；片库 17 万+",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "bfzym3u8": "暴风线路",
+        "lzm3u8": "量子线路",
+        "liangzi": "量子分享",
+        "bfzy": "暴风线路"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "26",
+          "name": "电影"
+        },
+        {
+          "id": "31",
+          "name": "国产剧"
+        },
+        {
+          "id": "32",
+          "name": "欧美剧"
+        },
+        {
+          "id": "41",
+          "name": "日韩动漫"
+        },
+        {
+          "id": "58",
+          "name": "短剧"
+        },
+        {
+          "id": "68",
+          "name": "AI漫剧"
+        },
+        {
+          "id": "51",
+          "name": "解说"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "disabledAt": "2026-12-09",
+      "disabledReason": "域名 DNS 被污染（解析到 Facebook/Google 的 IP），HTTP/HTTPS 双通道 TCP 超时，2026-12-09 实测；2026-12-09 二次复核仍复现"
+    },
+    {
+      "id": "liangzi",
+      "name": "大师兄 · 量子",
+      "baseUrl": "https://cj.lziapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": false,
+      "description": "直连采集接口，短剧与解说资源极多；无弹幕，片库 16 万+",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "lzm3u8": "量子线路",
+        "liangzi": "量子分享",
+        "bfzym3u8": "暴风线路"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "7",
+          "name": "电影"
+        },
+        {
+          "id": "13",
+          "name": "国产剧"
+        },
+        {
+          "id": "16",
+          "name": "欧美剧"
+        },
+        {
+          "id": "30",
+          "name": "日韩动漫"
+        },
+        {
+          "id": "46",
+          "name": "短剧"
+        },
+        {
+          "id": "52",
+          "name": "AI漫剧"
+        },
+        {
+          "id": "35",
+          "name": "解说"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "disabledAt": "2026-12-09",
+      "disabledReason": "域名 DNS 被污染，HTTP/HTTPS 双通道 TCP 超时，2026-12-09 实测；2026-12-09 二次复核仍复现"
+    },
+    {
+      "id": "dytt",
+      "name": "电影天堂",
+      "baseUrl": "http://caiji.dyttzyapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": false,
+      "description": "直连采集接口、无弹幕；无水印，响应最快；片库 8.5 万+",
+      "dropIndirectLines": true,
+      "batchDetail": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "dyttm3u8": "天堂线路",
+        "dytt": "天堂网页"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "11,7,6,10,8,20,9,12",
+          "name": "电影"
+        },
+        {
+          "id": "13,16,14,22,15,24,21,23",
+          "name": "剧集"
+        },
+        {
+          "id": "25,27,28,26",
+          "name": "综艺"
+        },
+        {
+          "id": "30,37,29,31,32",
+          "name": "动漫"
+        },
+        {
+          "id": "36",
+          "name": "短剧"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "disabledAt": "2026-12-09",
+      "disabledReason": "域名 DNS 被污染，HTTP/HTTPS 双通道 TCP 超时，2026-12-09 实测；2026-12-09 二次复核仍复现"
+    },
+    {
+      "id": "guangsu",
+      "name": "光速资源",
+      "baseUrl": "https://api.guangsuapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集接口、无弹幕；短剧极多，另有体育赛事；片库 11.8 万+",
+      "dropIndirectLines": true,
+      "batchDetail": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "gsm3u8": "光速线路",
+        "gsyun": "光速网页"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "10,6,11,8,24,7,9,12",
+          "name": "电影"
+        },
+        {
+          "id": "13,14,21,16,23,22",
+          "name": "剧集"
+        },
+        {
+          "id": "37,38,39",
+          "name": "综艺"
+        },
+        {
+          "id": "42,52,43",
+          "name": "动漫"
+        },
+        {
+          "id": "45,47,44,49,50,46,48",
+          "name": "短剧"
+        },
+        {
+          "id": "33,34,35,36",
+          "name": "体育"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      }
+    },
+    {
+      "id": "feifan",
+      "name": "非凡资源",
+      "baseUrl": "https://api.ffzyapi.com",
+      "baseUrlFallbacks": [
+        "http://cj.ffzyapi.com"
+      ],
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集接口、无弹幕；老牌站，条目多带简介；片库 9.9 万+",
+      "dropIndirectLines": true,
+      "batchDetail": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "ffm3u8": "非凡线路",
+        "feifan": "非凡网页"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "11,7,10,6,8,20,9,12",
+          "name": "电影"
+        },
+        {
+          "id": "13,16,14,22,15,24,21,23",
+          "name": "剧集"
+        },
+        {
+          "id": "25,26,27,28",
+          "name": "综艺"
+        },
+        {
+          "id": "30,29,31,33,32",
+          "name": "动漫"
+        },
+        {
+          "id": "36",
+          "name": "短剧"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      }
+    },
+    {
+      "id": "maoyan",
+      "name": "猫眼资源",
+      "baseUrl": "https://api.maoyanapi.top",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": false,
+      "description": "直连采集接口、无弹幕；分类最细，单线路直出最稳；片库 3.4 万+",
+      "dropIndirectLines": true,
+      "batchDetail": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "mym3u8": "猫眼线路"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "11,7,6,8,20,24,25,9",
+          "name": "电影"
+        },
+        {
+          "id": "13,16,31,15,33,30,14",
+          "name": "剧集"
+        },
+        {
+          "id": "34,36",
+          "name": "综艺"
+        },
+        {
+          "id": "38,40,29,39",
+          "name": "动漫"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "disabledAt": "2026-12-09",
+      "disabledReason": "详情正常但全部 204 集的播放地址都指向 play.maoyanplay.top，该域名已不解析，2026-12-09 实测；2026-12-09 二次复核仍复现"
+    },
+    {
+      "id": "yzzyapi",
+      "name": "优子资源",
+      "baseUrl": "https://api.yzzyapi.com",
+      "script": "config/plugins/maccms-xml.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集接口、无弹幕；片库 10.9 万+，线路直出 m3u8",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "1080zyk": "优子线路",
+        "zykyun": "优子网页"
+      },
+      "batchDetail": true,
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "5,6,7,8,9,10,11",
+          "name": "电影"
+        },
+        {
+          "id": "12,14,15,18,16,17,13",
+          "name": "剧集"
+        },
+        {
+          "id": "62,64,65,63",
+          "name": "综艺"
+        },
+        {
+          "id": "41,66,67,68",
+          "name": "动漫"
+        },
+        {
+          "id": "95,97,103,117",
+          "name": "短剧"
+        },
+        {
+          "id": "20",
+          "name": "纪录片"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "videolist",
+          "ids": "{id}"
+        }
+      }
+    },
+    {
+      "id": "jszyapi",
+      "name": "金山资源",
+      "baseUrl": "https://jszyapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": false,
+      "description": "直连采集接口、无弹幕；片库 11.6 万+，线路直出 m3u8；响应稍慢",
+      "dropIndirectLines": true,
+      "batchDetail": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "jsm3u8": "金山线路",
+        "jsyun": "金山网页"
+      },
+      "derivePlayIndex": true,
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "9,11,10,14,13,12,15,35,36",
+          "name": "电影"
+        },
+        {
+          "id": "20,3,5,6,4,28,7",
+          "name": "剧集"
+        },
+        {
+          "id": "30,31,33,32",
+          "name": "综艺"
+        },
+        {
+          "id": "23,24,25,26",
+          "name": "动漫"
+        },
+        {
+          "id": "46,48,50,45,47,52,49,54",
+          "name": "短剧"
+        },
+        {
+          "id": "40,41,42,43",
+          "name": "体育"
+        },
+        {
+          "id": "16",
+          "name": "纪录片"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "disabledAt": "2026-12-09",
+      "disabledReason": "整站套 Cloudflare 人机挑战，根路径与接口一律 403 Just a moment，客户端无法通过，2026-12-09 实测；2026-12-09 二次复核仍复现"
+    },
+    {
+      "id": "qdys2",
+      "name": "起点资源",
+      "baseUrl": "https://www.qdys2.cc",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": false,
+      "description": "直连采集接口、无弹幕；片库 23 万+（当前最大），4 条线路全直出 m3u8",
+      "dropIndirectLines": true,
+      "batchDetail": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "dyttm3u8": "电影天堂",
+        "bfzym3u8": "暴风线路",
+        "okm3u8": "OK 线路",
+        "1080zyk": "优子线路"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "1",
+          "name": "电影"
+        },
+        {
+          "id": "2",
+          "name": "电视剧"
+        },
+        {
+          "id": "39",
+          "name": "短剧"
+        },
+        {
+          "id": "4",
+          "name": "动漫"
+        },
+        {
+          "id": "3",
+          "name": "综艺"
+        },
+        {
+          "id": "7",
+          "name": "纪录片"
+        },
+        {
+          "id": "53",
+          "name": "体育"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "disabledAt": "2026-12-09",
+      "disabledReason": "站点主页可开，但 /api.php/provide/vod 及全部 at/ 变体一律 404，采集接口已下线，2026-12-09 实测；2026-12-09 二次复核仍复现"
+    },
+    {
+      "id": "suoni",
+      "name": "索尼资源",
+      "baseUrl": "https://suonizy.com",
+      "baseUrlFallbacks": [
+        "https://suoniapi.com"
+      ],
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集接口、无弹幕；片库 14.9 万+，单线路直出 m3u8",
+      "searchUnsupported": true,
+      "dropIndirectLines": true,
+      "batchDetail": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "snm3u8": "索尼线路"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "6,7,8,9,10,11,12",
+          "name": "电影"
+        },
+        {
+          "id": "13,14,15,16,17,18,19,23",
+          "name": "剧集"
+        },
+        {
+          "id": "25,26,27,28",
+          "name": "综艺"
+        },
+        {
+          "id": "29,30,31,39,44,45",
+          "name": "动漫"
+        },
+        {
+          "id": "64,65,66,67,68,69,73",
+          "name": "短剧"
+        },
+        {
+          "id": "49,50",
+          "name": "体育"
+        },
+        {
+          "id": "20",
+          "name": "纪录片"
+        },
+        {
+          "id": "53",
+          "name": "解说"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      }
+    },
+    {
+      "id": "wujin",
+      "name": "无尽资源",
+      "baseUrl": "https://api.wujinapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集接口、无弹幕；片库 12.5 万+，单线路直出 m3u8；响应稍慢",
+      "dropIndirectLines": true,
+      "batchDetail": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "wjm3u8": "无尽线路"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "6,7,8,9,10,11,12,32,34,35",
+          "name": "电影"
+        },
+        {
+          "id": "13,14,15,16,22,23,24,37",
+          "name": "剧集"
+        },
+        {
+          "id": "25,26,27,28",
+          "name": "综艺"
+        },
+        {
+          "id": "29,31,33,42,43",
+          "name": "动漫"
+        },
+        {
+          "id": "54,55,56,57,58,59,62",
+          "name": "短剧"
+        },
+        {
+          "id": "39,45",
+          "name": "体育"
+        },
+        {
+          "id": "21",
+          "name": "纪录片"
+        },
+        {
+          "id": "40",
+          "name": "解说"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      }
+    },
+    {
+      "id": "jinying",
+      "name": "金鹰资源",
+      "baseUrl": "https://jyzyapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集接口、无弹幕；片库 11.8 万+，短剧与国剧更新快",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "lineNameCn": {
+        "jinyingm3u8": "金鹰线路",
+        "jinyingyun": "金鹰网页"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "9,10,11,12,13,14,15",
+          "name": "电影"
+        },
+        {
+          "id": "3,4,5,6,7,20,28",
+          "name": "剧集"
+        },
+        {
+          "id": "36,37,38,39",
+          "name": "综艺"
+        },
+        {
+          "id": "24,25,26,23",
+          "name": "动漫"
+        },
+        {
+          "id": "40,41,42,43,44,45,46,48",
+          "name": "短剧"
+        },
+        {
+          "id": "32,33,34,35",
+          "name": "体育"
+        },
+        {
+          "id": "16",
+          "name": "纪录片"
+        }
+      ],
+      "list": {
+        "path": "/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/provide/vod/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      }
+    },
+    {
+      "id": "mdzy",
+      "name": "魔都资源",
+      "baseUrl": "https://www.mdzyapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集，线路直出 m3u8；片库偏新剧；部分可用（2026-12-09 复核：第二个信号 modum3u8 可播，凡人修仙传搜索偶发 ConnectionReset）",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "38,42",
+          "name": "短剧"
+        },
+        {
+          "id": "24",
+          "name": "纪录片"
+        },
+        {
+          "id": "41",
+          "name": "体育"
+        },
+        {
+          "id": "1,2,3,4,5",
+          "name": "动漫"
+        },
+        {
+          "id": "9,34,35,36,37",
+          "name": "综艺"
+        },
+        {
+          "id": "7,10,11,12,13,14,15,16,17,18,19,20,21,22,23,25",
+          "name": "电影"
+        },
+        {
+          "id": "26,27,28,29,30,31,32,33",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "modum3u8": "魔都线路"
+      }
+    },
+    {
+      "id": "xigua",
+      "name": "西瓜资源",
+      "baseUrl": "https://caiji.xgzyapi.com",
+      "script": "config/plugins/maccms-xml.js",
+      "version": 1,
+      "enabled": true,
+      "description": "XML 接口，线路直出 m3u8；港台日韩剧齐全",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "36",
+          "name": "短剧"
+        },
+        {
+          "id": "20",
+          "name": "纪录片"
+        },
+        {
+          "id": "47",
+          "name": "体育"
+        },
+        {
+          "id": "29,30,31,32,37",
+          "name": "动漫"
+        },
+        {
+          "id": "25,26,27,28",
+          "name": "综艺"
+        },
+        {
+          "id": "6,7,8,9,10,11,12",
+          "name": "电影"
+        },
+        {
+          "id": "2,13,14,15,16,21,22,23,24",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod/at/xml/",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod/at/xml/",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod/at/xml/",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "xigua": "西瓜",
+        "xiguam3u8": "西瓜线路"
+      }
+    },
+    {
+      "id": "wsyzy",
+      "name": "无水印资源",
+      "baseUrl": "https://api.wsyzy.net",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集，线路直出 m3u8；无水印片源",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "54,76",
+          "name": "短剧"
+        },
+        {
+          "id": "20",
+          "name": "纪录片"
+        },
+        {
+          "id": "29,30,31,39,44,45,63",
+          "name": "动漫"
+        },
+        {
+          "id": "25,26,27,28",
+          "name": "综艺"
+        },
+        {
+          "id": "6,7,8,9,10,11,12,62,70,71",
+          "name": "电影"
+        },
+        {
+          "id": "13,14,15,16,17,18,19,23,65,72",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "wsym3u8": "无水印线路"
+      },
+      "searchUnsupported": true
+    },
+    {
+      "id": "hhzy",
+      "name": "豪华资源",
+      "baseUrl": "https://hhzyapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集，线路直出 m3u8",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "53",
+          "name": "短剧"
+        },
+        {
+          "id": "16",
+          "name": "纪录片"
+        },
+        {
+          "id": "40,41,42,44",
+          "name": "体育"
+        },
+        {
+          "id": "23,24,25,26",
+          "name": "动漫"
+        },
+        {
+          "id": "27,30,31,32,33",
+          "name": "综艺"
+        },
+        {
+          "id": "2,9,10,11,12,13,14,15,34,35,36,37",
+          "name": "电影"
+        },
+        {
+          "id": "3,4,5,6,7,20,28,50",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "hhyun": "豪华云",
+        "hhm3u8": "豪华线路"
+      }
+    },
+    {
+      "id": "uku",
+      "name": "U酷资源",
+      "baseUrl": "https://api.ukuapi88.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集，线路直出 m3u8；部分可用（2026-12-09 复核：第二个信号 ukm3u8 可播，凡人修仙传 ukm3u8 仍 502）",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "32",
+          "name": "短剧"
+        },
+        {
+          "id": "24",
+          "name": "纪录片"
+        },
+        {
+          "id": "4,20",
+          "name": "动漫"
+        },
+        {
+          "id": "3",
+          "name": "综艺"
+        },
+        {
+          "id": "6,7,8,9,10,11,12,33,34",
+          "name": "电影"
+        },
+        {
+          "id": "2,13,14,15,16,21,22,23",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "ukyun": "U酷云"
+      }
+    },
+    {
+      "id": "zuida",
+      "name": "最大资源",
+      "baseUrl": "https://api.zuidapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集，线路直出 m3u8；片库量最大之一；搜索接口忽略关键词（实测恒返回最新 20 条），已按不可搜索处理，仅用于分类浏览",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "54,75",
+          "name": "短剧"
+        },
+        {
+          "id": "20",
+          "name": "纪录片"
+        },
+        {
+          "id": "49,50",
+          "name": "体育"
+        },
+        {
+          "id": "29,30,31,39,44,45,63",
+          "name": "动漫"
+        },
+        {
+          "id": "25,26,27,28",
+          "name": "综艺"
+        },
+        {
+          "id": "6,7,8,9,10,11,12,62,70,71",
+          "name": "电影"
+        },
+        {
+          "id": "13,14,15,16,17,18,19,23,65,72",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "zuidam3u8": "最大线路"
+      },
+      "searchUnsupported": true
+    },
+    {
+      "id": "zy360",
+      "name": "360资源",
+      "baseUrl": "https://360zyzz.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集，线路直出 m3u8；含漫剧",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "46",
+          "name": "短剧"
+        },
+        {
+          "id": "27",
+          "name": "纪录片"
+        },
+        {
+          "id": "41",
+          "name": "体育"
+        },
+        {
+          "id": "29,38,39,40",
+          "name": "动漫"
+        },
+        {
+          "id": "34,35,36,37",
+          "name": "综艺"
+        },
+        {
+          "id": "6,7,8,9,10,11,12,20,22,23,24,25,26,28,45",
+          "name": "电影"
+        },
+        {
+          "id": "13,14,15,16,30,31,32,33",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "360zy": "360线路"
+      }
+    },
+    {
+      "id": "maotai",
+      "name": "茅台资源",
+      "baseUrl": "https://caiji.maotaizy.cc",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集，线路直出 m3u8",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "37,54",
+          "name": "短剧"
+        },
+        {
+          "id": "5,57",
+          "name": "纪录片"
+        },
+        {
+          "id": "36,38,39",
+          "name": "体育"
+        },
+        {
+          "id": "4,20,30,31,32,33,56",
+          "name": "动漫"
+        },
+        {
+          "id": "3,25,26,27,28",
+          "name": "综艺"
+        },
+        {
+          "id": "1,6,7,8,9,10,11,12,50",
+          "name": "电影"
+        },
+        {
+          "id": "2,13,14,15,16,21,22,23,24,45",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "mtm3u8": "茅台线路",
+        "mtyun": "茅台云"
+      },
+      "searchUnsupported": true
+    },
+    {
+      "id": "niuniu",
+      "name": "牛牛资源",
+      "baseUrl": "https://api.niuniuzy.me",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集，线路直出 m3u8；日番更新快",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "54,75",
+          "name": "短剧"
+        },
+        {
+          "id": "20",
+          "name": "纪录片"
+        },
+        {
+          "id": "49,50",
+          "name": "体育"
+        },
+        {
+          "id": "29,30,31,39,44,45,63",
+          "name": "动漫"
+        },
+        {
+          "id": "25,26,27,28",
+          "name": "综艺"
+        },
+        {
+          "id": "6,7,8,9,10,11,12,62,70,71",
+          "name": "电影"
+        },
+        {
+          "id": "13,14,15,16,17,18,19,23,65,72",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "nnm3u8": "牛牛线路"
+      },
+      "searchUnsupported": true
+    },
+    {
+      "id": "mg",
+      "name": "MG资源",
+      "baseUrl": "https://caiji.mgzyapi.com",
+      "script": "config/plugins/maccms-json.js",
+      "version": 1,
+      "enabled": true,
+      "description": "直连采集，线路直出 m3u8",
+      "dropIndirectLines": true,
+      "preferDirectLine": true,
+      "group": "采集站（直连）",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "60",
+          "name": "短剧"
+        },
+        {
+          "id": "64",
+          "name": "纪录片"
+        },
+        {
+          "id": "45,46,47,48,49,72",
+          "name": "动漫"
+        },
+        {
+          "id": "41,42,43,44",
+          "name": "综艺"
+        },
+        {
+          "id": "25,26,27,28,29,30,31,58,61,81",
+          "name": "电影"
+        },
+        {
+          "id": "33,34,35,36,37,38,39,40,82",
+          "name": "剧集"
+        }
+      ],
+      "list": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "list",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api.php/provide/vod",
+        "query": {
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "lineNameCn": {
+        "mgtv": "MG线路"
+      }
+    },
+    {
+      "id": "yuny",
+      "name": "云影",
+      "baseUrl": "https://www.yuny.app",
+      "script": "config/plugins/yuny.js",
+      "version": 1,
+      "enabled": true,
+      "description": "需系统代理；分类齐全；自动过滤站方自己都播不了的线路",
+      "group": "需系统代理",
+      "preferDirectLine": true,
+      "defaultHeaders": {
+        "Referer": "https://www.yuny.app/",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "zh-CN,zh;q=0.9"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "电影",
+          "name": "电影"
+        },
+        {
+          "id": "剧集",
+          "name": "剧集"
+        },
+        {
+          "id": "动漫",
+          "name": "动漫"
+        },
+        {
+          "id": "综艺",
+          "name": "综艺"
+        },
+        {
+          "id": "短剧",
+          "name": "短剧"
+        }
+      ],
+      "home": {
+        "path": "/app/video-home/today-updates",
+        "method": "POST",
+        "body": "{\"pageNo\":{page},\"pageSize\":18,\"type\":\"剧集\"}",
+        "bodyType": "json"
+      },
+      "list": {
+        "path": "/app/video-search/label-v2",
+        "method": "POST",
+        "body": "{\"current\":{page},\"size\":18,\"type\":\"{category}\"}",
+        "bodyType": "json"
+      },
+      "search": {
+        "path": "/app/video-search/type-v2",
+        "method": "POST",
+        "body": "{\"current\":{page},\"key\":\"{keyword}\",\"size\":18,\"searchCode\":1,\"order\":\"desc\"}",
+        "bodyType": "json"
+      },
+      "detail": {
+        "path": "/app/video-interact/get-video-detail",
+        "query": {
+          "videoInfoId": "{id}"
+        }
+      }
+    },
+    {
+      "id": "pianku",
+      "name": "片库 4K",
+      "baseUrl": "https://4k01.pianku.online",
+      "script": "config/plugins/maccms-html.js",
+      "version": 1,
+      "enabled": false,
+      "description": "网页模板站、无弹幕；分类齐全，网页源自动沉底",
+      "group": "网页模板（直连）",
+      "vars": {
+        "webLineNames": "腾讯,奇异,爱奇艺,优酷,B站,芒果,搜狐"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "20",
+          "name": "电影"
+        },
+        {
+          "id": "37",
+          "name": "剧集"
+        },
+        {
+          "id": "43",
+          "name": "动漫"
+        },
+        {
+          "id": "45",
+          "name": "综艺"
+        },
+        {
+          "id": "47",
+          "name": "短剧"
+        }
+      ],
+      "home": {
+        "path": "/"
+      },
+      "list": {
+        "path": "/vodtype/{category}.html",
+        "query": {
+          "page": "{page}"
+        }
+      },
+      "search": {
+        "path": "/vodsearch/-------------.html",
+        "query": {
+          "wd": "{keyword}",
+          "page": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/voddetail/{id}.html"
+      },
+      "resolve": {
+        "path": "{url}"
+      },
+      "disabledAt": "2026-12-09",
+      "disabledReason": "搜索要过滑块验证，播放页只给平台网页（腾讯/奇异/优酷/B站），无直出媒体流，2026-12-09 实测；2026-12-09 二次复核仍复现"
+    },
+    {
+      "id": "jisu",
+      "name": "极速追剧",
+      "baseUrl": "https://jisuzhuiju.com",
+      "script": "config/plugins/jisu.js",
+      "version": 1,
+      "enabled": true,
+      "description": "需系统代理；无弹幕；各线路集数不同",
+      "group": "需系统代理",
+      "defaultHeaders": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+        "Referer": "https://jisuzhuiju.com/"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "1",
+          "name": "电视剧"
+        },
+        {
+          "id": "2",
+          "name": "电影"
+        },
+        {
+          "id": "3",
+          "name": "动漫"
+        },
+        {
+          "id": "4",
+          "name": "综艺"
+        },
+        {
+          "id": "5",
+          "name": "短剧"
+        }
+      ],
+      "home": {
+        "path": "/"
+      },
+      "list": {
+        "path": "/filter",
+        "query": {
+          "channel": "{category}",
+          "sort": "hot",
+          "page": "{page}"
+        }
+      },
+      "search": {
+        "path": "/search",
+        "query": {
+          "keyword": "{keyword}"
+        }
+      },
+      "detail": {
+        "path": "/detail/{id}.html"
+      },
+      "resolve": {
+        "path": "/api/play-url",
+        "query": {
+          "vodId": "{id}",
+          "playFrom": "{token0}",
+          "index": "{token1}"
+        }
+      }
+    },
+    {
+      "id": "kvm4k",
+      "name": "4K影视",
+      "baseUrl": "https://www.4kvm.net",
+      "script": "config/plugins/kvm4k.js",
+      "version": 1,
+      "enabled": true,
+      "description": "需系统代理；无弹幕；4K 档需站点 VIP，自动降级到 1080P",
+      "group": "需系统代理",
+      "defaultHeaders": {
+        "Accept-Language": "zh-CN,zh;q=0.9",
+        "Referer": "https://www.4kvm.net/"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "1",
+          "name": "电影"
+        },
+        {
+          "id": "2",
+          "name": "电视剧"
+        },
+        {
+          "id": "3",
+          "name": "动漫"
+        }
+      ],
+      "home": {
+        "path": "/"
+      },
+      "list": {
+        "path": "/filter",
+        "query": {
+          "classify": "{category}",
+          "page": "{page}"
+        }
+      },
+      "search": {
+        "path": "/search",
+        "query": {
+          "q": "{keyword}"
+        }
+      },
+      "detail": {
+        "path": "/play/{id}"
+      },
+      "resolve": {
+        "path": "/video/play",
+        "query": {
+          "p": "{token0}",
+          "v": "{id}",
+          "userlink": "{token1}",
+          "q": "1"
+        }
+      },
+      "signEntry": "sign"
+    },
+    {
+      "id": "fuying4k",
+      "name": "4K路线",
+      "baseUrl": "https://feikuju.com",
+      "script": "config/plugins/fuying4k.js",
+      "version": 2,
+      "enabled": true,
+      "description": "腾讯/芒果/优酷/爱奇艺/B站平台合集，点播时二次解析出真地址；腾讯、芒果常见 4K；无弹幕",
+      "group": "常用",
+      "preferDirectLine": false,
+      "defaultHeaders": {
+        "Accept": "application/json",
+        "Referer": "https://feikuju.com/",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      },
+      "lineNameCn": {
+        "qq": "腾讯",
+        "mgtv": "芒果",
+        "youku": "优酷",
+        "qiyi": "爱奇艺",
+        "bilibili": "B站",
+        "migu": "咪咕",
+        "sohu": "搜狐",
+        "letv": "乐视",
+        "1905": "1905",
+        "ixigua": "西瓜",
+        "xigua": "西瓜",
+        "wasu": "华数",
+        "cctv": "央视",
+        "rrmj": "人人"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "1",
+          "name": "电影"
+        },
+        {
+          "id": "2",
+          "name": "电视剧"
+        },
+        {
+          "id": "3",
+          "name": "动漫"
+        },
+        {
+          "id": "8",
+          "name": "番剧B站"
+        },
+        {
+          "id": "9",
+          "name": "国创B站"
+        },
+        {
+          "id": "4",
+          "name": "综艺"
+        },
+        {
+          "id": "6",
+          "name": "纪录片"
+        },
+        {
+          "id": "7",
+          "name": "短剧"
+        }
+      ],
+      "list": {
+        "path": "/api/fuyingapi.php",
+        "query": {
+          "fy": "4k",
+          "ac": "detail",
+          "t": "{category}",
+          "pg": "{page}"
+        }
+      },
+      "search": {
+        "path": "/api/fuyingapi.php",
+        "query": {
+          "fy": "4k",
+          "ac": "detail",
+          "wd": "{keyword}",
+          "pg": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/api/fuyingapi.php",
+        "query": {
+          "fy": "4k",
+          "ac": "detail",
+          "ids": "{id}"
+        }
+      },
+      "resolve": {
+        "path": "/api/fuyingapi.php",
+        "query": {
+          "fy": "4k",
+          "url": "{url}"
+        }
+      },
+      "baseUrlFallbacks": [
+        "https://kyj1.cc",
+        "https://kuyingju.top"
+      ]
+    },
+    {
+      "id": "kanju",
+      "name": "看剧（多线路）",
+      "baseUrl": "https://kanju.ai",
+      "script": "config/plugins/kanju.js",
+      "version": 3,
+      "enabled": true,
+      "listYearFilter": true,
+      "description": "多线路、分区榜单；无弹幕；官方线与普通线全部保留（官方线二次换票需游客会话）",
+      "expandLines": true,
+      "cookieJar": true,
+      "group": "常用",
+      "bootstrap": {
+        "path": "/v1/users/anonymous",
+        "method": "POST",
+        "bodyType": "json",
+        "body": "{}"
+      },
+      "defaultHeaders": {
+        "Accept": "application/json",
+        "Origin": "https://kanju.ai",
+        "Referer": "https://kanju.ai/",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "movie",
+          "name": "电影"
+        },
+        {
+          "id": "series",
+          "name": "电视剧"
+        },
+        {
+          "id": "variety",
+          "name": "综艺"
+        },
+        {
+          "id": "anime",
+          "name": "动漫"
+        },
+        {
+          "id": "short_drama",
+          "name": "短剧"
+        },
+        {
+          "id": "documentary",
+          "name": "纪录片"
+        }
+      ],
+      "home": {
+        "path": "/v1/feed/home",
+        "query": {
+          "scope": "public",
+          "mode": "page",
+          "sections": "3",
+          "cards": "12"
+        }
+      },
+      "list": {
+        "path": "/v1/browse/catalog",
+        "query": {
+          "page": "{page}",
+          "limit": "20",
+          "kind": "{category}",
+          "year": "{year}"
+        }
+      },
+      "search": {
+        "path": "/v1/browse/catalog",
+        "query": {
+          "page": "{page}",
+          "limit": "20",
+          "q": "{keyword}"
+        }
+      },
+      "detail": {
+        "path": "/v1/catalog/{id}"
+      },
+      "resolve": {
+        "path": "/v1/playback/resolve/{token}"
+      },
+      "resolveLine": {
+        "path": "/v1/playback/resolve-line",
+        "method": "POST",
+        "bodyType": "json",
+        "query": {
+          "view": "compact"
+        },
+        "body": "{\"ticket\":\"{ticket}\"}"
+      },
+      "signEntry": "sign"
+    },
+    {
+      "id": "ddys",
+      "name": "低调影视",
+      "baseUrl": "https://ddys.io",
+      "script": "config/plugins/ddys.js",
+      "version": 1,
+      "enabled": true,
+      "description": "需系统代理；无弹幕；在线播放直出，另有网盘资源",
+      "group": "需系统代理",
+      "defaultHeaders": {
+        "User-Agent": "Dart/3.5 (dart:io)",
+        "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+        "Referer": "https://ddys.io/"
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "movie",
+          "name": "电影"
+        },
+        {
+          "id": "series",
+          "name": "剧集"
+        },
+        {
+          "id": "variety",
+          "name": "综艺"
+        },
+        {
+          "id": "anime",
+          "name": "动漫"
+        }
+      ],
+      "home": {
+        "path": "/"
+      },
+      "list": {
+        "path": "/{category}",
+        "query": {
+          "page": "{page}"
+        }
+      },
+      "search": {
+        "path": "/search",
+        "query": {
+          "q": "{keyword}"
+        }
+      },
+      "detail": {
+        "path": "/movie/{id}"
+      }
+    },
+    {
+      "id": "juzong",
+      "name": "剧踪影院",
+      "baseUrl": "https://www.juzong01.me",
+      "script": "config/plugins/juzong.js",
+      "version": 1,
+      "enabled": true,
+      "cookieJar": true,
+      "description": "MacCMS 网页站、无弹幕；片库 6.2 万；列表走 JSON 接口，搜索走 HTML（需 Cookie 挑战）；可直接播的只有 XG/BF/DY 三条海外线，独家专线需第三方解析",
+      "group": "网页模板（直连）",
+      "defaultHeaders": {
+        "Accept-Language": "zh-CN,zh;q=0.9",
+        "Referer": "https://www.juzong01.me/"
+      },
+      "vars": {
+        "plainLineHints": "XG,BF,DY,WJ,WS,蓝光,专线",
+        "ticketLineHints": "独家,维护",
+        "webLineNames": "鹅播,爱播,酷播,芒果,腾讯,爱奇艺,优酷,B站,搜狐",
+        "detailLinkPattern": "href=\"/voddetail/(\\d+)/\""
+      },
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "1",
+          "name": "电影"
+        },
+        {
+          "id": "2",
+          "name": "剧集"
+        },
+        {
+          "id": "3",
+          "name": "综艺"
+        },
+        {
+          "id": "4",
+          "name": "动漫"
+        },
+        {
+          "id": "6",
+          "name": "动作片"
+        },
+        {
+          "id": "13",
+          "name": "国产剧"
+        },
+        {
+          "id": "16",
+          "name": "欧美剧"
+        },
+        {
+          "id": "20",
+          "name": "海外剧"
+        },
+        {
+          "id": "23",
+          "name": "动画片"
+        }
+      ],
+      "home": {
+        "path": "/index.php/ajax/data",
+        "query": {
+          "mid": "1",
+          "ac": "detail",
+          "page": "1",
+          "limit": "20"
+        }
+      },
+      "list": {
+        "path": "/index.php/ajax/data",
+        "query": {
+          "mid": "1",
+          "ac": "detail",
+          "page": "{page}",
+          "limit": "20",
+          "tid": "{category}"
+        }
+      },
+      "search": {
+        "path": "/vodsearch/-------------.html",
+        "query": {
+          "wd": "{keyword}",
+          "page": "{page}"
+        }
+      },
+      "detail": {
+        "path": "/voddetail/{id}/"
+      },
+      "resolve": {
+        "path": "{url}"
+      }
+    },
+    {
+      "id": "zhuiju",
+      "name": "橘汁",
+      "baseUrl": "http://juziappcc.hzhcbkj.cn",
+      "baseUrlFallbacks": [
+        "http://juziapp.hzhcbkj.cn",
+        "https://juzhi777.app"
+      ],
+      "script": "config/plugins/zhuiju.js",
+      "version": 2,
+      "enabled": true,
+      "description": "分类齐全、支持弹幕；protobuf 接口（hex 请求体 + bin 响应 + RSA 签名）。API 域名由站点远端配置下发（腾讯 COS / 123pan 的 app.txt），换域名时改 baseUrl 即可，无需发版",
+      "group": "常用",
+      "categories": [
+        {
+          "id": "",
+          "name": "推荐"
+        },
+        {
+          "id": "21",
+          "name": "电视剧"
+        },
+        {
+          "id": "20",
+          "name": "电影"
+        },
+        {
+          "id": "22",
+          "name": "综艺"
+        },
+        {
+          "id": "23",
+          "name": "动漫"
+        },
+        {
+          "id": "24",
+          "name": "短剧"
+        },
+        {
+          "id": "25",
+          "name": "直播"
+        },
+        {
+          "id": "26",
+          "name": "漫剧"
+        }
+      ],
+      "home": {
+        "path": "/api/proto/v5/drama/search",
+        "method": "POST",
+        "body": "",
+        "bodyFormat": "hex",
+        "responseType": "bin",
+        "query": {
+          "page": "1",
+          "pagesize": "20"
+        },
+        "bodyType": "json"
+      },
+      "list": {
+        "path": "/api/proto/v5/drama/category",
+        "method": "POST",
+        "body": "",
+        "bodyFormat": "hex",
+        "responseType": "bin",
+        "query": {
+          "typeId1": "{category}",
+          "page": "{page}",
+          "pagesize": "20"
+        },
+        "bodyType": "json"
+      },
+      "search": {
+        "path": "/api/proto/v5/drama/search",
+        "method": "POST",
+        "body": "",
+        "bodyFormat": "hex",
+        "responseType": "bin",
+        "query": {
+          "page": "{page}",
+          "pagesize": "20",
+          "searchKeys": "{keyword}"
+        },
+        "bodyType": "json"
+      },
+      "detail": {
+        "path": "/api/proto/v5/drama/getDetail",
+        "method": "POST",
+        "body": "",
+        "bodyFormat": "hex",
+        "responseType": "bin",
+        "query": {
+          "id": "{id}"
+        },
+        "bodyType": "json"
+      },
+      "resolve": {
+        "path": "/api/proto/v5/videoUsableUrl",
+        "method": "POST",
+        "body": "",
+        "bodyFormat": "hex",
+        "responseType": "bin",
+        "query": {
+          "vodPlayFrom": "{line}",
+          "playUrl": "{url}"
+        },
+        "bodyType": "json"
+      },
+      "signEntry": "sign"
+    }
+  ]
+}
