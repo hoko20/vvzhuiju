@@ -1,0 +1,10 @@
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+Zhuiju.xcodeproj/
+Zhuiju/Info.plist
+*.ipa
+Payload/
+build.log
