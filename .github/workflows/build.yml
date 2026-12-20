@@ -1,0 +1,100 @@
+name: Build iOS
+
+on:
+  push:
+    branches: [iduanju-ios]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build unsigned
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project STV.xcodeproj \
+            -scheme STV \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Package IPA
+        if: success()
+        run: |
+          APP="build/Build/Products/Release-iphoneos/STV.app"
+          test -d "$APP"
+          ls -lh "$APP/STV"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry STV-unsigned.ipa Payload
+          ls -lh STV-unsigned.ipa
+
+      - name: Upload IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: STV-unsigned-ipa
+          path: STV-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish latest release
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view iduanju-latest >/dev/null 2>&1 || \
+            gh release create iduanju-latest --prerelease --title "i短剧 iOS（最新）" --notes "iOS 未签名构建，使用 iSign / Gnoix / SideStore 自签安装。"
+          gh release upload iduanju-latest STV-unsigned.ipa --clobber
+
+      - name: Publish errors to ci-log
+        if: failure()
+        run: |
+          mkdir -p ci
+          {
+            echo "run: $GITHUB_RUN_ID"
+            grep -n -E "error:|fatal error:|Undefined symbol" build.log | head -400 || true
+            echo "===== tail ====="
+            tail -100 build.log || true
+          } > ci/errors.txt
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add ci/errors.txt
+          git commit -m "ci: iOS build errors" || true
+          git push origin HEAD:ci-log-iduanju --force
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
