@@ -23,7 +23,6 @@ struct CustomSourceInfo: Codable, Identifiable {
     var api: String
 }
 
-@MainActor
 final class SourceRegistry: ObservableObject {
     static let shared = SourceRegistry()
 

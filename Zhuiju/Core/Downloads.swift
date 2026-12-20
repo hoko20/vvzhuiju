@@ -43,7 +43,7 @@ final class Downloader {
     private init() {}
 
     func run(itemID: String) async {
-        guard let item = await MainActor.run(body: { DownloadStore.shared.item(itemID) }) else { return }
+        guard let item = await MainActor.run({ DownloadStore.shared.item(itemID) }) else { return }
         guard item.state != .done else { return }
 
         await MainActor.run {
@@ -165,7 +165,7 @@ final class Downloader {
         // master playlist → 选码率最高的一条
         if text.contains("#EXT-X-STREAM-INF") {
             var best: (band: Int, url: URL)? = nil
-            let lines = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+            let lines = text.split(separator: "\n").map { String($0).trimmingCharacters(in: .whitespaces) }
             var pendingBand = 0
             for line in lines {
                 if line.hasPrefix("#EXT-X-STREAM-INF") {
@@ -283,7 +283,7 @@ final class Downloader {
         }
 
         for raw in text.split(separator: "\n") {
-            let line = raw.trimmingCharacters(in: .whitespaces)
+            let line = String(raw).trimmingCharacters(in: .whitespaces)
             if line.hasPrefix("#EXT-X-MAP") { mapUnsupported = true }
             if line.hasPrefix("#EXT-X-KEY") {
                 let a = attrs(line)

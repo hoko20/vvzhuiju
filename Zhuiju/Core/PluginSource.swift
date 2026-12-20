@@ -229,8 +229,10 @@ final class PluginSource: VideoSource {
         let years: [String?]
         if manifest.listYearFilter && page == 1 {
             years = ["\(now)", "\(now - 1)", "\(now - 2)"]
+        } else if manifest.listYearFilter {
+            years = ["\(now)"]
         } else {
-            years = [manifest.listYearFilter ? "\(now)" : nil]
+            years = [nil]
         }
 
         for year in years {
@@ -597,7 +599,8 @@ final class PluginSource: VideoSource {
         } else {
             var b = base.trimmingCharacters(in: .whitespaces)
             if !b.hasSuffix("/") { b += "/" }
-            let rel = path.hasPrefix("/") ? String(path.dropFirst()) : path
+            let rawRel = path.hasPrefix("/") ? String(path.dropFirst()) : path
+            let rel = rawRel.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? rawRel
             full = URL(string: rel, relativeTo: URL(string: b))?.absoluteString ?? (b + rel)
         }
         guard var comps = URLComponents(string: full) else {
@@ -620,7 +623,7 @@ final class PluginSource: VideoSource {
         var headers: [String: String] = ["User-Agent": FetchUtil.defaultUA]
         for (k, v) in manifest.defaultHeaders { headers[k] = v }
         for (k, v) in req.headers { headers[k] = v }
-        for k in headers.keys where ["host", "cookie", "authorization"].contains(k.lowercased()) {
+        for k in Array(headers.keys) where ["host", "cookie", "authorization"].contains(k.lowercased()) {
             headers.removeValue(forKey: k)
         }
 

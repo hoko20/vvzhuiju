@@ -1,7 +1,6 @@
-import Foundation
+﻿import Foundation
 import Combine
 
-@MainActor
 final class LiveLibrary: ObservableObject {
     static let shared = LiveLibrary()
 

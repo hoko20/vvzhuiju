@@ -139,10 +139,10 @@ enum Crypto {
         let algo = Data([0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00])
         let spki = der(0x30, algo + der(0x03, Data([0x00]) + pkcs1))
 
-        let attrs: [CFString: Any] = [
-            kSecAttrKeyType: kSecAttrKeyTypeRSA,
-            kSecAttrKeyClass: kSecAttrKeyClassPublic,
-            kSecAttrKeySizeInBits: n.count * 8
+        let attrs: [String: Any] = [
+            kSecAttrKeyType as String: kSecAttrKeyTypeRSA,
+            kSecAttrKeyClass as String: kSecAttrKeyClassPublic,
+            kSecAttrKeySizeInBits as String: n.count * 8
         ]
         var err: Unmanaged<CFError>?
         guard let key = SecKeyCreateWithData(spki as CFData, attrs as CFDictionary, &err) else { return nil }

@@ -100,7 +100,8 @@ enum FetchUtil {
         if p.contains(".m3u8") || p.contains(".mp4") { return nil }
         let segs = u.path.split(separator: "/").map(String.init)
         guard segs.count == 2, segs[0] == "play" else { return nil }
-        return "\(u.scheme ?? "https")://\(host)\(u.port.map { ":\($0)" } ?? "")/play/\(segs[1])/index.m3u8"
+        let port = u.port.map { ":\($0)" } ?? ""
+        return "\(u.scheme ?? "https")://\(host)\(port)/play/\(segs[1])/index.m3u8"
     }
 
     static func dict(_ v: Any?) -> [String: Any]? { v as? [String: Any] }

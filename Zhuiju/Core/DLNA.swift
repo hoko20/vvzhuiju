@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 import Darwin
 import Combine
 
@@ -9,7 +9,6 @@ struct DLNADevice: Identifiable, Hashable {
     var controlURL: String
 }
 
-@MainActor
 final class DLNAManager: ObservableObject {
     static let shared = DLNAManager()
 

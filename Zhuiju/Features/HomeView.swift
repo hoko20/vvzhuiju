@@ -99,7 +99,7 @@ struct HomeView: View {
     private var sourceMenu: some View {
         Menu {
             ForEach(registry.sections) { section in
-                Section(section.id) {
+                Section(header: Text(section.id)) {
                     ForEach(section.sources) { item in
                         Button {
                             registry.select(item.id)

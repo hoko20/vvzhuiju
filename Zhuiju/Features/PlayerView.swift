@@ -22,6 +22,7 @@ struct PlayerView: View {
     @State private var episodeIndex: Int
     @State private var lineID: String
     @State private var speed: Double = 1.0
+    @State private var autoplayNext = true
     @State private var resolving = true
     @State private var error: String?
 
@@ -145,6 +146,7 @@ struct PlayerView: View {
         .onAppear {
             speed = settings.speed
             danmakuOn = settings.danmakuOn
+            autoplayNext = settings.autoplayNext
             start()
         }
         .onDisappear {
@@ -512,7 +514,7 @@ struct PlayerView: View {
         observe(p)
         endToken = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime,
                                                           object: item, queue: .main) { _ in
-            if settings.autoplayNext { nextEpisode() }
+            if autoplayNext { nextEpisode() }
         }
         p.playImmediately(atRate: Float(speed))
         isPlaying = true

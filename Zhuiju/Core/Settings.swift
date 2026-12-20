@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 import Combine
 
 enum AppTheme: String, CaseIterable, Identifiable {
@@ -24,7 +24,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
 }
 
 /// 全局设置。用 UserDefaults 持久化，不需要「保存」按钮。
-@MainActor
 final class AppSettings: ObservableObject {
     static let shared = AppSettings()
 

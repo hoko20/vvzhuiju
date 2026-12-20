@@ -172,7 +172,7 @@ struct DramaDetail: Identifiable {
         }
         return order.map { key in
             let list = (map[key] ?? []).sorted { $0.episode < $1.episode }
-            let name = list.first?.sourceCn.isEmpty == false ? (list.first?.sourceCn ?? key) : key
+            let name = list.first.map { $0.sourceCn.isEmpty ? key : $0.sourceCn } ?? key
             return SourceLine(id: key, name: name.isEmpty ? "线路" : name, videos: list)
         }
     }

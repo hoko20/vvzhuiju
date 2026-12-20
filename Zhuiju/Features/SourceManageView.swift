@@ -151,12 +151,17 @@ struct SourceManageView: View {
                     .font(.system(size: 10))
                     .foregroundStyle(AppColor.bad)
             }
-            Text("共 \(registry.sources.count) 个源：在线配置 \(registry.sources.filter { $0.isPlugin }.count) 个，自建 \(registry.custom.count) 个。")
+            Text(summaryLine)
                 .font(.system(size: 10))
                 .foregroundStyle(AppColor.sub)
         }
         .padding(14)
         .background(AppColor.card, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var summaryLine: String {
+        let plugins = registry.sources.filter { $0.isPlugin }.count
+        return "共 \(registry.sources.count) 个源：在线配置 \(plugins) 个，自建 \(registry.custom.count) 个。"
     }
 
     private func sourceRow(_ s: any VideoSource) -> some View {

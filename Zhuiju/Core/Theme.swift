@@ -27,7 +27,7 @@ extension View {
     @ViewBuilder
     func glassPanel(corner: CGFloat = 20) -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular, in: .rect(cornerRadius: corner))
+            self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
         } else {
             self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
         }
@@ -36,7 +36,7 @@ extension View {
     @ViewBuilder
     func glassChip(corner: CGFloat = 14) -> some View {
         if #available(iOS 26.0, *) {
-            self.glassEffect(.regular, in: .capsule)
+            self.glassEffect(.regular, in: Capsule())
         } else {
             self.background(.ultraThinMaterial, in: Capsule())
         }

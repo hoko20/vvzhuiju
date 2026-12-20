@@ -1,4 +1,4 @@
-import Foundation
+﻿import Foundation
 import Combine
 
 enum StoreFile {
@@ -26,7 +26,6 @@ enum StoreFile {
 
 // MARK: - 收藏
 
-@MainActor
 final class FavoritesStore: ObservableObject {
     static let shared = FavoritesStore()
     @Published private(set) var items: [Drama] = []
@@ -76,7 +75,6 @@ struct HistoryEntry: Identifiable, Codable, Hashable {
     }
 }
 
-@MainActor
 final class HistoryStore: ObservableObject {
     static let shared = HistoryStore()
     @Published private(set) var items: [HistoryEntry] = []
@@ -114,7 +112,6 @@ final class HistoryStore: ObservableObject {
 
 // MARK: - 搜索历史
 
-@MainActor
 final class SearchHistoryStore: ObservableObject {
     static let shared = SearchHistoryStore()
     @Published private(set) var items: [String] = []
@@ -187,7 +184,6 @@ struct DownloadItem: Identifiable, Codable, Hashable {
     }
 }
 
-@MainActor
 final class DownloadStore: ObservableObject {
     static let shared = DownloadStore()
 
