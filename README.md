@@ -10,7 +10,9 @@
 - `Packages/QuickJS`：插件沙箱（QuickJS）
 - `4k-sources/`：从 4K追剧 的 `config/plugins` 生成的 **24 个 `.idjplugin`**
 - `4k-sources.zip`：上面 24 个插件的压缩包（方便传到手机）
+- `4k-live/`：从 4K追剧 内置直播表（`assets/live_channels.json`，2676 个频道）导出的 M3U 频道表
 - `tools/gen_k4_plugins.py`：4K追剧 manifest → idj1 插件的生成器
+- `tools/gen_live_m3u.py`：4K追剧 直播表 → iOS 可导入的 M3U
 - `tools/test_k4_plugins.mjs`：本地 Node 冒烟（crypto/codec/http mock，验证清单、解析、播放链路）
 - `.github/workflows/build.yml`：推 `iduanju-ios` 分支自动出未签名 IPA
 
@@ -22,6 +24,17 @@
    - 解压后多选 `.idjplugin` 逐个导入也可以，效果一样。
    - 压缩包里多套一层文件夹、带 `__MACOSX`、只想装其中几个，都能正确识别。
 4. 回首页，顶部源栏会出现 `4K·光速资源`、`4K·看剧（多线路）`、`4K·橘汁` 等源。
+
+## 直播源怎么导入
+
+4K追剧 的直播是内置在 App 里的 2676 个频道，转插件时没有带过来，这里单独导出成 M3U：
+
+- `4k-live/4K直播-iOS.m3u`：**2545 个频道**（含 FLV，播放时走 libmpv/FFmpeg 内核）
+- `4k-live/4K直播-iOS-HLS精简.m3u`：**184 个**纯 HLS/MP4 频道（AVPlayer 原生内核就能放，最稳）
+
+导入：插件 / 片源管理 →「+」→ 导入文件 → 选中 `.m3u`，会生成一个频道源，按 `group-title` 分组（央卫视 / 地方台 / 港澳台 / 影视 / 一起看 / 主播原创）。
+
+被过滤掉的 131 个频道是 http 或 IPv6 直连地址：宿主对播放地址只放行 https + 443 的域名，这类地址即使导入也放不出来。
 
 生成器做的是格式转换，不内置任何片源：
 
