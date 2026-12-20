@@ -382,7 +382,7 @@ struct PluginsView: View {
                     }
                     .accessibilityIdentifier("plugins.add.url")
                     Button { Task { await pickPluginFile() } } label: {
-                        Label("导入文件 (.idjplugin / .m3u / 备份)", systemImage: "doc.badge.plus")
+                        Label("导入文件（.idjplugin / .zip / .m3u / 备份）", systemImage: "doc.badge.plus")
                     }
                     .accessibilityIdentifier("plugins.add.file")
                     Button { showPaste = true } label: {
@@ -1060,7 +1060,7 @@ struct PluginsView: View {
     }
 
     private func pickPluginFile() async {
-        let urls = await SystemFilePicker.pick(types: [.json, .data, .plainText, .item])
+        let urls = await SystemFilePicker.pick(types: [.json, .data, .plainText, .item, .zip])
         guard let url = urls.first else { return }
         busy = "prepare"; message = nil
         do {
@@ -1069,6 +1069,25 @@ struct PluginsView: View {
             }.value
             let d = loaded.data
             let file = loaded.name
+
+            // 一次导入一整包：4K追剧 源包就是 24 个 .idjplugin 打的 zip。
+            if loaded.ext == "zip" {
+                let result = try await Task.detached(priority: .userInitiated) {
+                    try PluginZIPImport.prepare(data: d, origin: "压缩包：" + file)
+                }.value
+                busy = nil
+                guard !result.prepared.isEmpty else {
+                    message = "压缩包里没有可用插件。" + (result.failed.first.map { "\n\($0)" } ?? "")
+                    return
+                }
+                if result.prepared.count == 1 && result.failed.isEmpty {
+                    pending = result.prepared[0]
+                } else {
+                    batch = BatchInstall(items: result.prepared, failed: result.failed)
+                }
+                return
+            }
+
             if AppBackup.isBackupData(d) {
                 let summary = try await AppBackup.restore(from: d)
                 busy = nil

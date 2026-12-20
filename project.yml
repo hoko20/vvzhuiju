@@ -16,6 +16,9 @@ packages:
   MPVKit:
     url: https://github.com/mpvkit/MPVKit
     from: 1.0.0
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    from: 0.9.16
 targets:
   STV:
     type: application
@@ -28,6 +31,7 @@ targets:
         product: CQuickJS
       - package: MPVKit
         product: MPVKit
+      - package: ZIPFoundation
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.local.STV
       GENERATE_INFOPLIST_FILE: YES
