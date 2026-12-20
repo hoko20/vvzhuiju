@@ -48,7 +48,13 @@ struct HomeView: View {
                     .environmentObject(settings)
             }
             .task {
-                if registry.sources.isEmpty { await registry.refresh() }
+                if registry.sources.isEmpty {
+                    loading = true
+                    await registry.refresh()
+                    loading = false
+                } else {
+                    Task { await registry.refresh() }
+                }
                 await registry.loadCustomCategories()
                 resetCategoryIfNeeded()
                 if items.isEmpty { await reload() }

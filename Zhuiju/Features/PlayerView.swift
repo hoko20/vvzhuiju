@@ -25,6 +25,7 @@ struct PlayerView: View {
     @State private var autoplayNext = true
     @State private var resolving = true
     @State private var error: String?
+    @State private var autoTries = 0
 
     @State private var showControls = true
     @State private var showEpisodes = false
@@ -170,6 +171,15 @@ struct PlayerView: View {
             )
             .onTapGesture(count: 2) { togglePlay() }
             .onTapGesture { poke() }
+            .onLongPressGesture(minimumDuration: 0.4, maximumDistance: 20, pressing: { pressing in
+                guard let player else { return }
+                if pressing {
+                    if player.rate > 0 { player.rate = 2.0; hud = "2x 快进中" }
+                } else {
+                    if player.rate > 0 { player.rate = Float(speed) }
+                    hud = nil
+                }
+            }, perform: {})
     }
 
     private func handleDrag(_ v: DragGesture.Value) {
@@ -334,7 +344,11 @@ struct PlayerView: View {
     }
 
     private var speedMenu: some View {
-        VStack(spacing: 6) {
+        ZStack {
+            Color.black.opacity(0.001)
+                .ignoresSafeArea()
+                .onTapGesture { withAnimation { showSpeed = false } }
+            VStack(spacing: 6) {
             ForEach([0.5, 0.75, 1.0, 1.25, 1.5, 2.0], id: \.self) { v in
                 Button {
                     setSpeed(v)
@@ -354,9 +368,9 @@ struct PlayerView: View {
             }
         }
         .padding(8)
-        .frame(width: 150)
-        .glassPanel(corner: 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .frame(width: 150)
+            .glassPanel(corner: 16)
+        }
     }
 
     private var episodePanel: some View {
@@ -380,6 +394,7 @@ struct PlayerView: View {
                             let v = episodes[idx]
                             Button {
                                 episodeIndex = idx
+                                autoTries = 0
                                 withAnimation { showEpisodes = false }
                                 start()
                             } label: {
@@ -424,6 +439,7 @@ struct PlayerView: View {
                         ForEach(lines) { l in
                             Button {
                                 lineID = l.id
+                                autoTries = 0
                                 if episodeIndex >= l.videos.count { episodeIndex = max(0, l.videos.count - 1) }
                                 withAnimation { showLines = false }
                                 start()
@@ -460,6 +476,16 @@ struct PlayerView: View {
 
     // MARK: - 播放
 
+    private func nextLineID() -> String? {
+        guard let idx = lines.firstIndex(where: { $0.id == lineID }) else {
+            return lines.first(where: { !$0.videos.isEmpty })?.id
+        }
+        for l in lines.dropFirst(idx + 1) where !l.videos.isEmpty {
+            return l.id
+        }
+        return nil
+    }
+
     private func start() {
         guard let source, let video = currentVideo else {
             resolving = false
@@ -473,6 +499,7 @@ struct PlayerView: View {
             do {
                 let target = try await source.resolve(video)
                 await MainActor.run {
+                    autoTries = 0
                     attach(url: target.url, headers: target.headers)
                 }
                 if let pid = Int(detail.id), pid > 0 {
@@ -481,8 +508,19 @@ struct PlayerView: View {
                 }
             } catch {
                 await MainActor.run {
-                    resolving = false
-                    self.error = error.localizedDescription
+                    if autoTries < 2, let next = nextLineID() {
+                        autoTries += 1
+                        lineID = next
+                        if let l = lines.first(where: { $0.id == next }), episodeIndex >= l.videos.count {
+                            episodeIndex = max(0, l.videos.count - 1)
+                        }
+                        hud = "线路不可用，正在换线…"
+                        resolving = false
+                        start()
+                    } else {
+                        resolving = false
+                        self.error = error.localizedDescription
+                    }
                 }
             }
         }
