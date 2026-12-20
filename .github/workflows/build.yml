@@ -45,6 +45,21 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee build.log
 
+      - name: Run core tests (Simulator)
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available | grep -m1 "iPhone" | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+          echo "simulator=$DEVICE"
+          xcodebuild test \
+            -project Zhuiju.xcodeproj \
+            -scheme Zhuiju \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$DEVICE" \
+            -derivedDataPath test-build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee test.log
+
       - name: Package IPA
         if: success()
         run: |
@@ -88,6 +103,9 @@ jobs:
             grep -n -E "error:|fatal error:|Undefined symbol" build.log | head -400 || true
             echo "===== tail ====="
             tail -80 build.log || true
+            echo "===== test log ====="
+            grep -n -E "error:|failed|XCTAssert" test.log | head -120 || true
+            tail -60 test.log || true
           } > ci/errors.txt
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"

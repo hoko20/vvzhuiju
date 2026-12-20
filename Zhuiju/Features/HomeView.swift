@@ -1,4 +1,4 @@
-import SwiftUI
+﻿import SwiftUI
 
 struct HomeView: View {
     @ObservedObject private var registry = SourceRegistry.shared
@@ -39,7 +39,7 @@ struct HomeView: View {
                     .refreshable { await reload() }
                 }
             }
-            .navigationBarHidden(true)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Drama.self) { drama in
                 DetailView(drama: drama)
             }
@@ -231,7 +231,8 @@ struct HomeView: View {
     // MARK: - 数据
 
     private func resetCategoryIfNeeded() {
-        if category == nil || !(source?.categories.contains(where: { $0.id == category!.id }) ?? false) {
+        let current = category?.id
+        if current == nil || !(source?.categories.contains(where: { $0.id == current }) ?? false) {
             category = source?.categories.first
         }
     }

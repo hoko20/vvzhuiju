@@ -91,6 +91,7 @@ struct DetailView: View {
         }
         .navigationTitle(currentDrama.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(.hidden, for: .navigationBar)
         .task { await load() }
         .fullScreenCover(item: $play) { req in

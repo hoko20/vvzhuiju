@@ -144,12 +144,15 @@ struct PlayerView: View {
         .persistentSystemOverlays(.hidden)
         .sheet(isPresented: $showCast) { CastSheet(url: playURL) }
         .onAppear {
+            activateAudio()
+            UIApplication.shared.isIdleTimerDisabled = true
             speed = settings.speed
             danmakuOn = settings.danmakuOn
             autoplayNext = settings.autoplayNext
             start()
         }
         .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
             saveHistory(force: true)
             detach()
         }
@@ -593,6 +596,12 @@ struct PlayerView: View {
                 hud = nil
             }
         }
+    }
+
+    private func activateAudio() {
+        let s = AVAudioSession.sharedInstance()
+        try? s.setCategory(.playback, mode: .moviePlayback, options: [])
+        try? s.setActive(true)
     }
 
     private func rotate() {

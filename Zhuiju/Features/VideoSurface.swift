@@ -105,10 +105,17 @@ struct SimplePlayerView: View {
             withAnimation { showControls.toggle() }
         }
         .task { setup() }
-        .onDisappear { player?.pause() }
+        .onDisappear {
+            player?.pause()
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
     }
 
     private func setup() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .moviePlayback, options: [])
+        try? session.setActive(true)
+        UIApplication.shared.isIdleTimerDisabled = true
         let u: URL?
         if url.hasPrefix("/") {
             u = URL(fileURLWithPath: url)

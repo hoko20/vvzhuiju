@@ -45,7 +45,7 @@ struct LiveView: View {
                     }
                 }
             }
-            .navigationBarHidden(true)
+            .toolbar(.hidden, for: .navigationBar)
             .fullScreenCover(item: $play) { req in
                 SimplePlayerView(url: req.line.url, title: req.channel.name,
                                  headers: req.line.ua.isEmpty ? [:] : ["User-Agent": req.line.ua])

@@ -100,7 +100,8 @@ final class Downloader {
 
         while true {
             if Task.isCancelled { throw CancellationError() }
-            var req = URLRequest(url: URL(string: item.url)!)
+            guard let fileURL = URL(string: item.url) else { throw SourceError.message("下载地址不合法") }
+            var req = URLRequest(url: fileURL)
             req.timeoutInterval = 30
             req.setValue("bytes=\(offset)-\(offset + chunk - 1)", forHTTPHeaderField: "Range")
             for (k, v) in item.headers { req.setValue(v, forHTTPHeaderField: k) }
@@ -160,7 +161,8 @@ final class Downloader {
     }
 
     private func downloadHLS(_ item: DownloadItem) async throws {
-        var playlistURL = URL(string: item.url)!
+        guard let startURL = URL(string: item.url) else { throw SourceError.message("下载地址不合法") }
+        var playlistURL = startURL
         var text = try await fetchText(playlistURL, headers: item.headers)
 
         // master playlist → 选码率最高的一条
