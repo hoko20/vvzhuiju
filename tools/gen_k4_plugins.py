@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """把 4K追剧 的 config/plugins（index.json + JS 解析脚本）转换成 i短剧 idj1 的 .idjplugin。
 
 用法：
@@ -439,7 +439,7 @@ async function loadList(ep, params) {
   if (!out.items.length && (out.error || out.message)) throw IDJ.error('E_PARSE', String(out.error || out.message));
   let items = out.items;
   if (M.batchDetail && M.detail) items = await enrich(items);
-  return items.map(function (o) { return toItem(o, f.finalUrl); }).filter(Boolean);
+  return items.map(function (o) { return toItem(o, stickyBase || M.baseUrl); }).filter(Boolean);
 }
 
 async function enrich(items) {
@@ -485,8 +485,10 @@ async function listCategory(cid, page) {
     let out = [];
     const seen = {};
     for (let y = now; y >= now - 2; y--) {
-      const part = (await loadList(M.list, { page: String(page), category: id, id: id, year: String(y) })) || [];
-      part.forEach(function (d) { if (d && d.id && !seen[d.id]) { seen[d.id] = 1; out.push(d); } });
+      try {
+        const part = (await loadList(M.list, { page: String(page), category: id, id: id, year: String(y) })) || [];
+        part.forEach(function (d) { if (d && d.id && !seen[d.id]) { seen[d.id] = 1; out.push(d); } });
+      } catch (e) {}
       if (out.length >= 12) break;
     }
     return out;
@@ -586,7 +588,7 @@ async function detail(arg) {
     if (eps.length) lines.push({ name: line.name, episodes: eps });
   });
   if (!lines.length) throw IDJ.error('E_PARSE', '没有解析出播放线路');
-  return { title: String(d.name || ''), cover: absUrl(d.pic, f.finalUrl),
+  return { title: String(d.name || ''), cover: absUrl(d.pic, stickyBase || M.baseUrl),
     desc: stripHtml(d.content || d.brief || ''), lines: lines, isLive: live };
 }
 
@@ -655,7 +657,7 @@ async function home() {
 async function category(arg) {
   const id = String((arg && arg.id) || '__home');
   const page = Math.max(1, Number(arg && arg.page) || 1);
-  const cid = Object.prototype.hasOwnProperty.call(CAT, id) ? CAT[id] : id;
+  const cid = Object.prototype.hasOwnProperty.call(CAT, id) ? CAT[id] : (id === '__home' ? '' : id);
   const items = await listCategory(cid, page);
   return { items: items, page: page, hasMore: items.length > 0 };
 }
