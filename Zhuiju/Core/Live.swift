@@ -74,15 +74,16 @@ final class LiveLibrary: ObservableObject {
 }
 
 extension LiveChannel {
-    var playable: Bool {
-        if let l = lines.first {
+    var playableLines: [LiveLine] {
+        lines.filter { l in
             let k = l.kind.uppercased()
             if k.contains("M3U8") || k.contains("MP4") || k.contains("HLS") { return true }
             let u = l.url.lowercased()
             return u.contains(".m3u8") || u.contains(".mp4")
         }
-        return false
     }
+
+    var playable: Bool { !playableLines.isEmpty }
 
     var subtitle: String {
         var parts: [String] = []

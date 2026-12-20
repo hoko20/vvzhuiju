@@ -55,9 +55,10 @@ struct LiveView: View {
                 set: { if !$0 { pickerChannel = nil } }
             ), titleVisibility: .visible) {
                 if let ch = pickerChannel {
-                    ForEach(ch.lines.indices, id: \.self) { idx in
+                    let lines = ch.playableLines
+                    ForEach(lines.indices, id: \.self) { idx in
                         Button("线路 \(idx + 1)") {
-                            play = LivePlayRequest(channel: ch, line: ch.lines[idx])
+                            play = LivePlayRequest(channel: ch, line: lines[idx])
                             pickerChannel = nil
                         }
                     }
@@ -134,9 +135,9 @@ struct LiveView: View {
                 alert = "这个频道的线路是 FLV/RTMP 格式，iOS 播放器不支持；可以试试其他频道。"
                 return
             }
-            if ch.lines.count > 1 {
+            if ch.playableLines.count > 1 {
                 pickerChannel = ch
-            } else if let line = ch.lines.first {
+            } else if let line = ch.playableLines.first {
                 play = LivePlayRequest(channel: ch, line: line)
             }
         } label: {

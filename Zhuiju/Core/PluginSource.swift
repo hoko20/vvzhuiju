@@ -508,6 +508,9 @@ final class PluginSource: VideoSource {
                 AppLog.i("PLUGIN", "\(self.manifest.id) 会话引导完成")
             } catch {
                 AppLog.w("PLUGIN", "\(self.manifest.id) 会话引导失败：\(error.localizedDescription)")
+                self.bootLock.lock()
+                self.bootstrapTask = nil
+                self.bootLock.unlock()
             }
         }
         bootstrapTask = task

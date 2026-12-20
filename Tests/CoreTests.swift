@@ -1,4 +1,5 @@
-import XCTest
+﻿import XCTest
+import Security
 @testable import Zhuiju
 
 final class CoreTests: XCTestCase {
@@ -87,5 +88,59 @@ final class CoreTests: XCTestCase {
         let groups = Dictionary(grouping: list, by: { $0.groupTitle }).mapValues { $0.count }
         XCTAssertEqual(groups["常用"], 3)
         XCTAssertEqual(groups["需系统代理"], 4)
+    }
+
+    /// RSA：用系统生成的一对密钥走一遍「取模数 → 公钥加密 → 私钥解密」，
+    /// 验证 DER 构造与 PKCS#1 v1.5 填充没写错（橘汁每次请求都要用）。
+    func testRSAEncryptDecrypt() throws {
+        let attrs: [String: Any] = [
+            kSecAttrKeyType as String: kSecAttrKeyTypeRSA,
+            kSecAttrKeySizeInBits as String: 1024
+        ]
+        var pub: SecKey?
+        var priv: SecKey?
+        let status = SecKeyGeneratePair(attrs as CFDictionary, &pub, &priv)
+        XCTAssertEqual(status, errSecSuccess)
+        guard let pub, let priv,
+              let pkcs1 = SecKeyCopyExternalRepresentation(pub, nil) as Data?,
+              let (modulus, _) = parseRSAPublicKey(pkcs1) else {
+            return XCTFail("生成/解析 RSA 公钥失败")
+        }
+
+        let plain = Data("hello-rsa-pkcs1".utf8)
+        guard let cipher = Crypto.rsaEncrypt(nHex: Hex.encode(modulus), e: "65537", data: plain) else {
+            return XCTFail("RSA 加密失败")
+        }
+        var err: Unmanaged<CFError>?
+        guard let decrypted = SecKeyCreateDecryptedData(priv, .rsaEncryptionPKCS1, cipher as CFData, &err) as Data? else {
+            return XCTFail("RSA 解密失败：\(String(describing: err))")
+        }
+        XCTAssertEqual(decrypted, plain)
+    }
+
+    private func parseRSAPublicKey(_ der: Data) -> (Data, Data)? {
+        var i = 0
+        func readLen() -> Int? {
+            guard i < der.count else { return nil }
+            let first = Int(der[i]); i += 1
+            if first < 0x80 { return first }
+            let count = first & 0x7f
+            guard count > 0, count <= 4, i + count <= der.count else { return nil }
+            var value = 0
+            for _ in 0..<count { value = (value << 8) | Int(der[i]); i += 1 }
+            return value
+        }
+        guard i < der.count, der[i] == 0x30 else { return nil }
+        i += 1
+        guard let total = readLen(), i + total <= der.count else { return nil }
+        guard i < der.count, der[i] == 0x02 else { return nil }
+        i += 1
+        guard let nLen = readLen(), i + nLen <= der.count else { return nil }
+        let n = der.subdata(in: i..<(i + nLen)); i += nLen
+        guard i < der.count, der[i] == 0x02 else { return nil }
+        i += 1
+        guard let eLen = readLen(), i + eLen <= der.count else { return nil }
+        let e = der.subdata(in: i..<(i + eLen))
+        return (n, e)
     }
 }
