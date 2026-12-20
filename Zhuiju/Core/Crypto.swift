@@ -113,13 +113,13 @@ enum Crypto {
                             CCCrypt(CCOperation(op), CCAlgorithm(kCCAlgorithmAES), options,
                                     keyBuf.baseAddress, key.count, ivBuf.baseAddress,
                                     inBuf.baseAddress, input.count,
-                                    outBuf.baseAddress, out.count, &moved)
+                                    outBuf.baseAddress, outBuf.count, &moved)
                         }
                     } else {
                         return CCCrypt(CCOperation(op), CCAlgorithm(kCCAlgorithmAES), options,
                                        keyBuf.baseAddress, key.count, nil,
                                        inBuf.baseAddress, input.count,
-                                       outBuf.baseAddress, out.count, &moved)
+                                       outBuf.baseAddress, outBuf.count, &moved)
                     }
                 }
             }
@@ -188,7 +188,7 @@ enum Crypto {
 
     static func randomHex(_ bytes: Int) -> String {
         var data = Data(count: max(1, bytes))
-        _ = data.withUnsafeMutableBytes { SecRandomCopyBytes(kSecRandomDefault, data.count, $0.baseAddress!) }
+        _ = data.withUnsafeMutableBytes { SecRandomCopyBytes(kSecRandomDefault, $0.count, $0.baseAddress!) }
         return Hex.encode(data)
     }
 
