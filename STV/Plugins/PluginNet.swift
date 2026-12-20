@@ -608,7 +608,7 @@ final class PluginDomainAuthorizer {
         return await MainActor.run { PluginStore.shared.addDomain(pluginID, rule, auto: true) }
     }
 
-    private static func storeMatchingRule(pluginID: String, host: String) -> String? {
+    nonisolated private static func storeMatchingRule(pluginID: String, host: String) -> String? {
         guard let rec = PluginStore.snapshot(pluginID) else { return nil }
         for raw in (rec.manifest.httpDomains + rec.manifest.mediaDomains + rec.extraDomains) {
             if let r = DomainRule(raw), r.matches(host) { return r.text }
