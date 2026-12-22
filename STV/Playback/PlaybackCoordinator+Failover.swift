@@ -477,8 +477,9 @@ extension PlaybackCoordinator {
         }
     }
 
-    /// Seconds to the first frame. Short for dynamic short-drama/TVBox sources; long-video overseas CDNs get 15 s.
-    var patience: Double { isLive ? 6 : (series.source.isLongVideo ? 15 : (series.source.isDynamic ? 8 : 15)) }
+    /// Seconds to the first frame. Live relay streams (FLV/HLS) often need longer to deliver the first keyframe;
+    /// giving them 9 s avoids mistaking a slow live channel for a dead one before failover kicks in.
+    var patience: Double { isLive ? 9 : (series.source.isLongVideo ? 15 : (series.source.isDynamic ? 8 : 15)) }
 
     /// No frame after a while: move on instead of leaving a spinner. A user pause, an interruption or background time never
     /// counts as a stall.

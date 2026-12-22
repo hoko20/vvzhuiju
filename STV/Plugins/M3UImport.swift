@@ -3,8 +3,9 @@ import Foundation
 
 /// In-app port of scripts/source-compat/m3u_to_idj.py (Android: M3UImport.kt): a reviewed, legal extended-M3U channel
 /// list becomes a static, permission-scoped idj1 video bundle. Channel URLs are never fetched here, nothing from the list
-/// is executed and no cookie is copied. Rejections match the script case by case (shared/legado-port/m3u-cases.json),
-/// and main.js is byte-identical to the script's output, so the integrity hash is the same.
+/// is executed and no cookie is copied. Rejections match the script case by case (shared/legado-port/m3u-cases.json).
+/// The generated main.js extends the reference script with full-channel `detail()`, per-channel `group`, and
+/// platform-path FLV detection + an HLS fallback stream; `bundle()` recomputes the integrity hash accordingly.
 enum M3UImport {
     struct Rejected: LocalizedError {
         let code: String
@@ -249,7 +250,7 @@ enum M3UImport {
         let source = mainJS(channels)
         let hash = "sha256-" + Data(SHA256.hash(data: Data(source.utf8))).base64EncodedString()
         let manifest: [String: Any] = [
-            "schema": 1, "id": id, "name": name, "version": "1.0.2", "author": ["name": author], "type": "live", "adult": false,
+            "schema": 1, "id": id, "name": name, "version": "1.0.3", "author": ["name": author], "type": "live", "adult": false,
             "minAppVersion": "1.5", "entry": "main.js", "permissions": ["http": domains, "media": domains],
             "capabilities": ["home", "category", "search", "detail", "play"], "integrity": ["files": ["main.js": hash]],
         ]
@@ -297,8 +298,8 @@ enum M3UImport {
         " home() { return {categories:Array.from(new Set(channels.map(x=>x.group))).map(x=>({id:x,name:x})),items:channels.slice(0,50).map(label)}; },",
         " category({id,page:p}) { return page(channels.filter(x=>!id||x.group===id).map(label),p); },",
         " search({keyword,page:p}) { return page(channels.filter(x=>x.title.toLowerCase().includes(String(keyword||'').toLowerCase())).map(label),p); },",
-        " detail({id}) { const c=find(id); const list=channels.filter(x=>x.group===c.group); const eps=(list.length?list:channels).map(x=>({id:x.id,name:x.title})); return {title:c.title,cover:c.cover,isLive:true,desc:'M3U 静态导入；原始内容归其权利人所有。',lines:[{name:c.group,episodes:eps}]}; },",
-        " play({episodeId}) { const c=find(episodeId); const u=c.url; const f=/\\.m3u8(?:[?#]|$)/i.test(u)?'hls':(/\\.mp4(?:[?#]|$)/i.test(u)?'mp4':(/flv/i.test(u)?'flv':'')); return {streams:[{url:u,headers:c.headers,format:f}]}; },",
+        " detail({id}) { const c=find(id); const eps=channels.map(x=>({id:x.id,name:x.title,group:x.group})); return {title:c.title,cover:c.cover,isLive:true,desc:'M3U 静态导入；原始内容归其权利人所有。',lines:[{name:'全部频道',episodes:eps}]}; },",
+        " play({episodeId}) { const c=find(episodeId); const u=c.url; const live=/\\/(?:huya|douyu|yy|bilibili)\\//i.test(u); const f=/\\.m3u8(?:[?#]|$)/i.test(u)?'hls':(/\\.mp4(?:[?#]|$)/i.test(u)?'mp4':(live||/flv/i.test(u)?'flv':'')); const streams=[{name:'主线路',url:u,headers:c.headers,format:f}]; if(f==='flv') streams.push({name:'备用线路',url:u,headers:c.headers,format:'hls'}); return {streams}; },",
         "};",
         "",
     ].joined(separator: "\n")

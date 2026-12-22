@@ -810,8 +810,13 @@ struct JSVideoProvider: SiteProvider {
                 let id = PluginOut.s(e["id"], max: 2000)
                 guard !id.isEmpty else { continue }
                 let fallbackName = isLive ? "频道 \(i + 1)" : "第\(i + 1)集"
+                // 直播频道允许插件逐条给出 group（分组名）；播放器里的频道面板据此分组。
+                // 没有逐条 group 时沿用线路名，保持原有行为。
+                let episodeGroup = PluginOut.s(e["group"], max: 80).nilIfEmpty
+                    ?? PluginOut.s(e["page"], max: 80).nilIfEmpty
+                    ?? lineName
                 lineEps.append(HGEpisode(ep: lineEps.count + 1, vid: id, duration: (e["duration"] as? NSNumber)?.intValue ?? 0,
-                                         title: PluginOut.s(e["name"], max: 80).nonEmptyOr(fallbackName), page: lineName))
+                                         title: PluginOut.s(e["name"], max: 80).nonEmptyOr(fallbackName), page: episodeGroup))
             }
             if !lineEps.isEmpty { playLines.append(HGPlayLine(id: "l\(li)", name: lineName, episodes: lineEps)) }
         }

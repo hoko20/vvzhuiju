@@ -276,7 +276,7 @@ struct ChannelsPopover: View {
             var seen = Set<String>()
             groups = channels.compactMap { $0.page }.filter { !$0.isEmpty && seen.insert($0).inserted }
             favorites = Set(channels.filter { LiveHooks.isFavorite($0) }.map(\.title))
-            if channels.indices.contains(current), let g = channels[current].page, !g.isEmpty { filter = .group(g) }
+            // 默认展示全部频道（自动滚动定位到当前频道），避免进入时只看到当前分组而误以为频道不全。
             refilter()
         }
         .compatOnChange(of: filter) { refilter() }
@@ -333,7 +333,10 @@ struct ChannelsPopover: View {
         let q = query.trimmingCharacters(in: .whitespaces)
         rows = channels.indices.filter { i in
             let e = channels[i]
-            if !q.isEmpty { return e.title.localizedCaseInsensitiveContains(q) }
+            if !q.isEmpty {
+                return e.title.localizedCaseInsensitiveContains(q)
+                    || (e.page ?? "").localizedCaseInsensitiveContains(q)
+            }
             switch filter {
             case .all: return true
             case .favorites: return favorites.contains(e.title)
