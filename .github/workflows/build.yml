@@ -74,21 +74,38 @@ jobs:
             gh release create iduanju-latest --prerelease --title "i短剧 iOS（最新）" --notes "iOS 未签名构建，使用 iSign / Gnoix / SideStore 自签安装。"
           gh release upload iduanju-latest STV-unsigned.ipa --clobber
 
-      - name: Publish errors to ci-log
+      - name: Collect failure log
         if: failure()
+        continue-on-error: true
         run: |
           mkdir -p ci
           {
-            echo "run: $GITHUB_RUN_ID"
+            echo "run: $GITHUB_RUN_ID  step-failed"
+            echo "===== errors ====="
             grep -n -E "error:|fatal error:|Undefined symbol" build.log | head -400 || true
             echo "===== tail ====="
-            tail -100 build.log || true
+            tail -200 build.log || true
           } > ci/errors.txt
+
+      - name: Publish errors to release (public)
+        if: failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view iduanju-latest >/dev/null 2>&1 || \
+            gh release create iduanju-latest --prerelease --title "iOS（最新）" --notes "自动构建"
+          gh release upload iduanju-latest ci/errors.txt --clobber || true
+
+      - name: Publish errors to ci-log
+        if: failure()
+        continue-on-error: true
+        run: |
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"
-          git add ci/errors.txt
+          git add ci/errors.txt 2>/dev/null || true
           git commit -m "ci: iOS build errors" || true
-          git push origin HEAD:ci-log-iduanju --force
+          git push origin HEAD:ci-log-iduanju --force || true
 
       - name: Upload log
         if: always()
