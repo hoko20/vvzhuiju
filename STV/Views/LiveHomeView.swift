@@ -208,7 +208,15 @@ struct LiveHomeView: View {
             ScrollView {
                 LazyVStack(spacing: 8) {
                     ForEach(items) { s in
-                        NavigationLink(value: Route.play(s, nil)) {
+                        Button {
+                            // 记住这一台：播放器只拿到 series，靠 LiveHooks 记住的频道把它选中，
+                            // 然后就能在播放器里用「频道」直接换台，不用退回列表。
+                            LiveHooks.remember(
+                                HGEpisode(ep: 1, vid: s.seriesId, duration: 0, title: s.title, page: s.subtitle ?? ""),
+                                in: s
+                            )
+                            Router.push(.play(s, nil))
+                        } label: {
                             LiveChannelRow(series: s)
                         }
                         .buttonStyle(PressScale(scale: 0.985))

@@ -249,7 +249,7 @@ enum M3UImport {
         let source = mainJS(channels)
         let hash = "sha256-" + Data(SHA256.hash(data: Data(source.utf8))).base64EncodedString()
         let manifest: [String: Any] = [
-            "schema": 1, "id": id, "name": name, "version": "1.0.0", "author": ["name": author], "type": "live", "adult": false,
+            "schema": 1, "id": id, "name": name, "version": "1.0.2", "author": ["name": author], "type": "live", "adult": false,
             "minAppVersion": "1.5", "entry": "main.js", "permissions": ["http": domains, "media": domains],
             "capabilities": ["home", "category", "search", "detail", "play"], "integrity": ["files": ["main.js": hash]],
         ]
@@ -297,8 +297,8 @@ enum M3UImport {
         " home() { return {categories:Array.from(new Set(channels.map(x=>x.group))).map(x=>({id:x,name:x})),items:channels.slice(0,50).map(label)}; },",
         " category({id,page:p}) { return page(channels.filter(x=>!id||x.group===id).map(label),p); },",
         " search({keyword,page:p}) { return page(channels.filter(x=>x.title.toLowerCase().includes(String(keyword||'').toLowerCase())).map(label),p); },",
-        " detail({id}) { const c=find(id); return {title:c.title,cover:c.cover,desc:'M3U 静态导入；原始内容归其权利人所有。',lines:[{name:c.group,episodes:[{id:c.id,name:c.title}]}]}; },",
-        " play({episodeId}) { const c=find(episodeId); return {streams:[{url:c.url,headers:c.headers,format:/\\.m3u8(?:[?#]|$)/i.test(c.url)?'hls':'mp4'}]}; }",
+        " detail({id}) { const c=find(id); const list=channels.filter(x=>x.group===c.group); const eps=(list.length?list:channels).map(x=>({id:x.id,name:x.title})); return {title:c.title,cover:c.cover,isLive:true,desc:'M3U 静态导入；原始内容归其权利人所有。',lines:[{name:c.group,episodes:eps}]}; },",
+        " play({episodeId}) { const c=find(episodeId); const u=c.url; const f=/\\.m3u8(?:[?#]|$)/i.test(u)?'hls':(/\\.mp4(?:[?#]|$)/i.test(u)?'mp4':(/flv/i.test(u)?'flv':'')); return {streams:[{url:u,headers:c.headers,format:f}]}; },",
         "};",
         "",
     ].joined(separator: "\n")

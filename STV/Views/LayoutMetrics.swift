@@ -101,7 +101,6 @@ struct LayoutMetrics: Equatable {
         case .expanded: return 640
         }
     }
-    var mangaMaxWidth: CGFloat? { tier == .compact ? nil : 760 }
 
     func posterGridItems(spacing: CGFloat = 10, alignment: Alignment = .top) -> [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: spacing, alignment: alignment), count: posterCols)

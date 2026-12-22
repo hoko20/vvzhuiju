@@ -346,8 +346,7 @@ struct RootTabView: View {
                 }
             }
         )
-        let showMusicMini = musicPlayer.shouldShowGlobalMiniBar && !playerExpanded
-        let hasAccessory = showMusicMini
+        let hasAccessory = musicPlayer.shouldShowGlobalMiniBar && !playerExpanded
 
         let navOrderToken = navItems.map { String($0.id) }.joined(separator: ",")
 
@@ -362,7 +361,6 @@ struct RootTabView: View {
         .tabBarMinimizeBehavior(forceExpandDock ? .never : .onScrollDown)
         .modifier(NativeLiquidTabAccessoryModifier(
             isEnabled: hasAccessory,
-            showNovelMini: false,
             musicPlayerNS: musicPlayerNS
         ))
     }
@@ -439,7 +437,6 @@ struct RootTabView: View {
 @available(iOS 26.0, *)
 private struct NativeLiquidTabAccessoryModifier: ViewModifier {
     let isEnabled: Bool
-    let showNovelMini: Bool
     let musicPlayerNS: Namespace.ID
 
     @ViewBuilder

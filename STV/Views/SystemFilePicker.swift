@@ -20,13 +20,18 @@ enum SystemFilePicker {
         types: [UTType] = [.item, .data, .content],
         multiple: Bool = false
     ) async -> [URL] {
+        // 上一次会话如果已经没挂在界面上了（被系统丢掉/被取消），先回收，否则这里会一直返回空。
+        if let stale = activeSession, stale.isGone { activeSession = nil }
         guard activeSession == nil else { return [] }
         // Wait if a preceding sheet (e.g. import options) is still animating out so UIKit does not drop presentation.
         for _ in 0..<25 {
             if !hasDismissingModal() { break }
             try? await Task.sleep(nanoseconds: 25_000_000)
         }
-        guard activeSession == nil, let presenter = topViewController() else { return [] }
+        // 从 “+” 菜单里点进来时，菜单本身还在收起（它不是 VC，`hasDismissingModal` 看不到），
+        // 立刻 present 会被 UIKit 静默丢弃 —— 这就是「第一次点没反应、第二次才行」的原因。
+        try? await Task.sleep(nanoseconds: 240_000_000)
+        guard activeSession == nil, topViewController() != nil else { return [] }
         // Always include `.item` and `.data` so custom extensions (.idjplugin, .m3u, .json/txt downloaded as public.data) are selectable.
         var allTypes = types
         for fallback in [UTType.data, UTType.item] where !allTypes.contains(fallback) {
@@ -39,12 +44,21 @@ enum SystemFilePicker {
             activeSession = session
             picker.delegate = session
             picker.presentationController?.delegate = session
-            presenter.present(picker, animated: true)
             Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 150_000_000)
-                if activeSession === session, picker.presentingViewController == nil, !picker.isBeingPresented {
-                    await session.finish([])
+                // present 偶尔仍会被丢（正在收起的模态、SwiftUI 桥接的瞬间），这里重试最多 3 次，
+                // 每次等 400ms 确认有没有真的起来，而不是像以前那样 150ms 就判定失败并吞掉这次点击。
+                for attempt in 0..<3 {
+                    if attempt > 0 { try? await Task.sleep(nanoseconds: 200_000_000) }
+                    guard let host = topViewController() else { break }
+                    host.present(picker, animated: true)
+                    var started = false
+                    for _ in 0..<20 {
+                        try? await Task.sleep(nanoseconds: 20_000_000)
+                        if picker.presentingViewController != nil || picker.isBeingPresented { started = true; break }
+                    }
+                    if started { return }
                 }
+                if activeSession === session { await session.finish([]) }
             }
         }
     }
@@ -115,6 +129,11 @@ enum SystemFilePicker {
     private final class Session: NSObject, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
         private weak var picker: UIDocumentPickerViewController?
         private var continuation: CheckedContinuation<[URL], Never>?
+        /// 已经不在界面上（present 失败或被系统收回），用来回收卡住的会话。
+        fileprivate var isGone: Bool {
+            guard let picker else { return true }
+            return picker.presentingViewController == nil && !picker.isBeingPresented
+        }
 
         init(picker: UIDocumentPickerViewController, continuation: CheckedContinuation<[URL], Never>) {
             self.picker = picker
@@ -141,7 +160,8 @@ enum SystemFilePicker {
                 if picker?.presentingViewController == nil && picker?.isBeingDismissed != true { break }
                 try? await Task.sleep(nanoseconds: 30_000_000)
             }
-            try? await Task.sleep(nanoseconds: 20_000_000)
+            // 收紧一点再返回：紧接着弹出的「安装确认」是 SwiftUI sheet，太快会被丢弃。
+            try? await Task.sleep(nanoseconds: 90_000_000)
             SystemFilePicker.activeSession = nil
             cont.resume(returning: urls)
         }
