@@ -11,10 +11,12 @@ extension DramaSource {
         if let p = pluginID, PluginStore.snapshot(p)?.manifest.type == .shortdrama { return false }
         return self != .hongguo && self != .huangguo
     }
-    /// True when this source is a `type: "live"` plugin (TV / livestream channels).
+    /// True when this source is a live source: `type: "live"` 插件，或 M3U 频道表导入的插件。
+    /// 早期导入的 m3u 插件 manifest 还是 video，这里按 id 前缀一并认作直播，
+    /// 这样老用户不用删掉重导也能在「直播」Tab 里看到自己的频道表。
     var isLivePlugin: Bool {
-        guard let p = pluginID else { return false }
-        return PluginStore.snapshot(p)?.manifest.type == .live
+        guard let p = pluginID, let m = PluginStore.snapshot(p)?.manifest else { return false }
+        return m.type == .live || m.id.hasPrefix("com.idj.m3u.")
     }
     /// True when a `type: "live"` plugin does not implement `detail()`, so tapping a channel card plays directly.
     var prefersDirectLivePlay: Bool {
