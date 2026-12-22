@@ -373,8 +373,6 @@ struct HomePage: View {
         switch source {
         case .discoverEmpty: HomePluginsEmptyPage()
         case .channels: ChannelFeedView(embedded: true)
-        case .manga: MangaHomeView(embedded: true)
-        case .novel: NovelHomeView(embedded: true)
         default: HomeFeedPage(source: source, isPrimary: isPrimary, tab: $tab)
         }
     }
@@ -388,7 +386,7 @@ struct HomePluginsEmptyPage: View {
                 DSEmptyState(
                     "暂未安装片源插件",
                     systemImage: "puzzlepiece.extension",
-                    message: "App 保持纯净，不内置第三方片源与插件。你可以导入外部 .idjplugin 插件包、添加订阅，或向右滑动使用频道、漫画与小说。"
+                    message: "App 保持纯净，不内置第三方片源与插件。你可以导入外部 .idjplugin 插件包、添加订阅，或向右滑动使用频道。"
                 )
                 NavigationLink(value: Route.plugins) {
                     PillButtonLabel(title: "前往安装插件")

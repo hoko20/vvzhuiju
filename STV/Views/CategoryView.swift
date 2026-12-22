@@ -29,13 +29,7 @@ struct CategoryView: View {
     @State private var warmingHome = false
 
     private var videoPlugins: [InstalledPlugin] {
-        pluginStore.visiblePlugins.filter {
-            guard $0.enabled, [.video, .shortdrama, .live].contains($0.manifest.type) else { return false }
-            if $0.manifest.type == .live {
-                return PluginRuntime.supportsCapability($0.id, "home") || PluginRuntime.supportsCapability($0.id, "category")
-            }
-            return true
-        }
+        pluginStore.visiblePlugins.filter { $0.enabled && [.video, .shortdrama].contains($0.manifest.type) }
     }
     /// Rank tab prefers plugins that actually expose `isRank` boards (non-adult & peopleRank-capable first).
     private var rankPlugins: [InstalledPlugin] {

@@ -30,7 +30,6 @@ struct HomeView: View {
     @State private var headerSpan: VSpan?
     @State private var safeSpan: VSpan?
     @State private var showChannels = false
-    @State private var novelSearching = false
     @State private var reorderingSources = false
     @State private var draggingSourceRow = false
     @State private var channelQuery = ""
@@ -66,8 +65,6 @@ struct HomeView: View {
         if e == "huangguo" { src = .huangguo }
         if e == "ai" { src = .ai }
         if e == "channels" { src = .channels }
-        if e == "manga" { src = .manga }
-        if e == "novel" { src = .novel }
         #endif
         _source = State(initialValue: src)
         _scrollSourceKey = State(initialValue: src.key)
@@ -255,7 +252,6 @@ struct HomeView: View {
             }
         }
         .dsToast($homeToast, icon: "checkmark.circle.fill")
-        .fullScreenCover(isPresented: $novelSearching) { NovelSearchView() }
         .sheet(isPresented: $showOnboarding, onDismiss: { onboardingDone = true }) { onboardingSheet }
         .compatOnChange(of: sourceRevisionToken) { _ in refreshSources() }
         .compatOnChange(of: source) { next in
@@ -277,7 +273,6 @@ struct HomeView: View {
         }
         .task {
             try? await Task.sleep(nanoseconds: 1_200_000_000)
-            await NovelStore.prewarm()
             await LegadoSourceStore.prewarm()
         }
         .onAppear {
@@ -371,14 +366,7 @@ struct HomeView: View {
                 }
             } else {
                 HStack(spacing: 10) {
-                    if source == .novel {
-                        Button { novelSearching = true } label: {
-                            DSSearchBarLabel(placeholder: "搜索书名或作者")
-                                .padding(.horizontal, 14).frame(height: 42).contentShape(Capsule())
-                                .ymControlSurface(Capsule(style: .continuous), floating: true)
-                        }
-                        .buttonStyle(GlassPress()).accessibilityLabel("搜书").accessibilityIdentifier("home.search")
-                    } else if let activeFolderEntry {
+                    if let activeFolderEntry {
                         NavigationLink(value: Route.searchInFolder(activeFolderEntry.folder.id)) {
                             DSSearchBarLabel(placeholder: "在「\(activeFolderEntry.folder.name)」\(activeFolderEntry.members.count) 个片源中搜索")
                                 .padding(.horizontal, 14).frame(height: 42).contentShape(Capsule())
@@ -669,18 +657,6 @@ struct HomeView: View {
                 refreshSources()
                 homeToast = "已关闭「频道」入口（可在频道管理重开）"
             } label: { Label("关闭「频道」模块入口", systemImage: "pause.circle") }
-        case .manga:
-            Button(role: .destructive) {
-                gate.setShowMangaTab(false)
-                refreshSources()
-                homeToast = "已关闭「漫画」入口（收藏与插件保留）"
-            } label: { Label("关闭「漫画」模块入口", systemImage: "pause.circle") }
-        case .novel:
-            Button(role: .destructive) {
-                gate.setShowNovelTab(false)
-                refreshSources()
-                homeToast = "已关闭「小说」入口（书架与书源保留）"
-            } label: { Label("关闭「小说」模块入口", systemImage: "pause.circle") }
         case .site(let ds):
             Button(role: .destructive) {
                 gate.set(ds, on: false)
@@ -759,7 +735,7 @@ struct HomeView: View {
 
     private func channelBucket(for item: HomeSource) -> HomeChannelBucket {
         switch item {
-        case .hongguo, .huangguo, .ai, .discoverEmpty, .channels, .manga, .novel:
+        case .hongguo, .huangguo, .ai, .discoverEmpty, .channels:
             return .builtin
         case .site(let s):
             if let pid = s.pluginID, let p = pluginStore.plugin(pid) {
@@ -840,8 +816,7 @@ struct HomeView: View {
         let autoExpand = !q.isEmpty || channelFilter != "全部"
         let anyCollapsed = activeBuckets.contains { !expandedChannelBuckets.contains($0.rawValue) }
         let enabledFeatureCount = [
-            gate.showChannelsTab, gate.showMangaTab, gate.showNovelTab,
-            gate.showMusicTab,
+            gate.showChannelsTab, gate.showMusicTab,
         ].filter { $0 }.count
         let multiSubBuiltins = visibleItems.filter { $0.subs.count > 1 && matches($0) }
 
@@ -1245,8 +1220,7 @@ struct HomeView: View {
                                 Hairline().padding(.leading, 13)
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
                                     homeFeatureChip("频道", on: gate.showChannelsTab) { gate.setShowChannelsTab(!gate.showChannelsTab) }
-                                    homeFeatureChip("漫画", on: gate.showMangaTab) { gate.setShowMangaTab(!gate.showMangaTab) }
-                                    homeFeatureChip("底部小说", on: gate.showNovelTab) { gate.setShowNovelTab(!gate.showNovelTab) }
+                                    homeFeatureChip("底部直播", on: gate.showLiveTab) { gate.setShowLiveTab(!gate.showLiveTab) }
                                     homeFeatureChip("底部音乐", on: gate.showMusicTab) { gate.setShowMusicTab(!gate.showMusicTab) }
                                 }
                                 .padding(12)

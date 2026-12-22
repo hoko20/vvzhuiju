@@ -23,8 +23,6 @@ final class SourceGate: ObservableObject {
     @Published private(set) var unlocked: Bool
     /// Adult Telegram channels (presets bhg1232 / NudefilmsTV, or channels the user marks adult).
     @Published private(set) var adultChannels: Bool
-    /// Adult manga sources (none shipped yet; the switch gates any added later).
-    @Published private(set) var adultManga: Bool
     /// 黄果 (视频站 / App 源 / AI 站) is 18+: hidden until switched on here, like the long-video sites.
     @Published private(set) var huangguo: Bool
     /// Persisted custom ordering of Home top-bar sources (keys from `HomeSource.key`). Empty = default order.
@@ -35,7 +33,7 @@ final class SourceGate: ObservableObject {
     @Published private(set) var homeFolders: [HomeFolder] = []
     /// User-defined short aliases for Home / Search source labels (`HomeSource.key -> alias`).
     @Published private(set) var homeAliases: [String: String] = [:]
-    /// Persisted custom ordering of bottom navigation tabs (`home`, `discover`, `music`, `novel`, `profile`, plus foreign desktop keys). Empty = default order.
+    /// Persisted custom ordering of bottom navigation tabs (`home`, `discover`, `music`, `live`, `profile`, plus foreign desktop keys). Empty = default order.
     @Published private(set) var bottomTabOrder: [String] = []
     /// Persisted custom display labels for bottom navigation tabs (`key -> label`, trimmed, max 12 chars).
     @Published private(set) var bottomTabLabels: [String: String] = [:]
@@ -43,10 +41,10 @@ final class SourceGate: ObservableObject {
     @Published private(set) var pinnedSearchSources: [String] = []
     /// Session-unlocked folder IDs for folders with `locked == true`.
     @Published private(set) var unlockedFolderIDs: Set<String> = []
-    /// User-configurable visibility for Home feature tabs (频道 / 漫画 / 小说 / 音乐).
+    /// User-configurable visibility for Home feature tabs (频道 / 音乐).
     @Published private(set) var showChannelsTab: Bool
-    @Published private(set) var showMangaTab: Bool
-    @Published private(set) var showNovelTab: Bool
+    /// 底部「直播」入口（live 插件与 M3U 频道表都只在这个 Tab 里出现）。
+    @Published private(set) var showLiveTab: Bool
     @Published private(set) var showMusicTab: Bool
     /// Bumped after every state mutation so views observing `$revision` always read post-mutation values.
     @Published private(set) var revision = 0
@@ -61,8 +59,7 @@ final class SourceGate: ObservableObject {
     nonisolated private static let aliasLock = NSLock()
     nonisolated(unsafe) private static var aliasSnap: [String: String] = [:]
     private static let showChannelsKey = "stv.home.showChannels"
-    private static let showMangaKey = "stv.home.showManga"
-    private static let showNovelKey = "stv.home.showNovel"
+    private static let showLiveKey = "stv.home.showLive"
     private static let showMusicKey = "stv.home.showMusic"
 
     private init() {
@@ -71,7 +68,6 @@ final class SourceGate: ObservableObject {
         lockEnabled = d.bool(forKey: "stv.sources.lock")
         unlocked = !d.bool(forKey: "stv.sources.lock")
         adultChannels = d.bool(forKey: "stv.sources.adultChannels")
-        adultManga = d.bool(forKey: "stv.sources.adultManga")
         huangguo = d.bool(forKey: "stv.sources.huangguo")
         homeOrder = d.stringArray(forKey: Self.homeOrderKey) ?? []
         homeHidden = Set(d.stringArray(forKey: Self.homeHiddenKey) ?? [])
@@ -83,8 +79,9 @@ final class SourceGate: ObservableObject {
         bottomTabLabels = Self.sanitizeBottomTabLabels((d.dictionary(forKey: Self.bottomTabLabelsKey) as? [String: String]) ?? [:])
         pinnedSearchSources = d.stringArray(forKey: Self.pinnedSearchKey) ?? []
         showChannelsTab = (d.object(forKey: Self.showChannelsKey) as? Bool) ?? true
-        showMangaTab = (d.object(forKey: Self.showMangaKey) as? Bool) ?? true
-        showNovelTab = (d.object(forKey: Self.showNovelKey) as? Bool) ?? true
+        // 旧版本存的是 showNovel（小说 Tab），沿用同一个选择：关过就还是关着。
+        showLiveTab = (d.object(forKey: Self.showLiveKey) as? Bool)
+            ?? (d.object(forKey: "stv.home.showNovel") as? Bool) ?? true
         showMusicTab = (d.object(forKey: Self.showMusicKey) as? Bool) ?? true
         #if DEBUG
         // Simulator screenshot hook: STV_SOURCES=jable,missav enables those sites for this run.
@@ -135,14 +132,16 @@ final class SourceGate: ObservableObject {
     }
 
     var showAdultChannels: Bool { unlocked && adultChannels }
-    var showAdultManga: Bool { unlocked && adultManga }
     var showHuangguo: Bool { unlocked && huangguo }
     func setHuangguo(_ on: Bool) { huangguo = on; d.set(on, forKey: "stv.sources.huangguo"); revision += 1 }
     func setAdultChannels(_ on: Bool) { adultChannels = on; d.set(on, forKey: "stv.sources.adultChannels"); revision += 1 }
-    func setAdultManga(_ on: Bool) { adultManga = on; d.set(on, forKey: "stv.sources.adultManga"); revision += 1 }
     func setShowChannelsTab(_ on: Bool) { showChannelsTab = on; d.set(on, forKey: Self.showChannelsKey); revision += 1 }
-    func setShowMangaTab(_ on: Bool) { showMangaTab = on; d.set(on, forKey: Self.showMangaKey); revision += 1 }
-    func setShowNovelTab(_ on: Bool) { showNovelTab = on; d.set(on, forKey: Self.showNovelKey); revision += 1 }
+    func setShowLiveTab(_ on: Bool) {
+        showLiveTab = on
+        d.set(on, forKey: Self.showLiveKey)
+        d.set(on, forKey: "stv.home.showNovel")
+        revision += 1
+    }
     func setShowMusicTab(_ on: Bool) { showMusicTab = on; d.set(on, forKey: Self.showMusicKey); revision += 1 }
 
     func set(_ s: DramaSource, on: Bool) {
@@ -163,7 +162,6 @@ final class SourceGate: ObservableObject {
         lockEnabled = d.bool(forKey: "stv.sources.lock")
         if !lockEnabled { unlocked = true }
         adultChannels = d.bool(forKey: "stv.sources.adultChannels")
-        adultManga = d.bool(forKey: "stv.sources.adultManga")
         huangguo = d.bool(forKey: "stv.sources.huangguo")
         homeOrder = d.stringArray(forKey: Self.homeOrderKey) ?? []
         homeHidden = Set(d.stringArray(forKey: Self.homeHiddenKey) ?? [])
@@ -175,8 +173,9 @@ final class SourceGate: ObservableObject {
         bottomTabLabels = Self.sanitizeBottomTabLabels((d.dictionary(forKey: Self.bottomTabLabelsKey) as? [String: String]) ?? [:])
         pinnedSearchSources = d.stringArray(forKey: Self.pinnedSearchKey) ?? []
         showChannelsTab = (d.object(forKey: Self.showChannelsKey) as? Bool) ?? true
-        showMangaTab = (d.object(forKey: Self.showMangaKey) as? Bool) ?? true
-        showNovelTab = (d.object(forKey: Self.showNovelKey) as? Bool) ?? true
+        // 旧版本存的是 showNovel（小说 Tab），沿用同一个选择：关过就还是关着。
+        showLiveTab = (d.object(forKey: Self.showLiveKey) as? Bool)
+            ?? (d.object(forKey: "stv.home.showNovel") as? Bool) ?? true
         showMusicTab = (d.object(forKey: Self.showMusicKey) as? Bool) ?? true
         revision += 1
     }
@@ -243,7 +242,7 @@ final class SourceGate: ObservableObject {
     // MARK: Bottom tab ordering & naming
 
     nonisolated static let bottomTabLabelMaxLength = 12
-    nonisolated static let defaultBottomTabKeys: [String] = ["home", "discover", "music", "novel", "profile"]
+    nonisolated static let defaultBottomTabKeys: [String] = ["home", "discover", "music", "live", "profile"]
 
     nonisolated static func sanitizeBottomTabOrder(_ raw: [String]) -> [String] {
         var seen = Set<String>()
@@ -267,12 +266,13 @@ final class SourceGate: ObservableObject {
         return out
     }
 
-    nonisolated static func orderedBottomTabKeys(showMusic: Bool, showNovel: Bool, savedOrder: [String]) -> [String] {
+    nonisolated static func orderedBottomTabKeys(showMusic: Bool, showLive: Bool = true, savedOrder: [String]) -> [String] {
         var visible: [String] = ["home", "discover"]
         if showMusic { visible.append("music") }
-        if showNovel { visible.append("novel") }
+        if showLive { visible.append("live") }
         visible.append("profile")
-        let cleanOrder = sanitizeBottomTabOrder(savedOrder)
+        // 老版本存的是 `novel`，换成 `live` 保持用户原来的位置。
+        let cleanOrder = sanitizeBottomTabOrder(savedOrder.map { $0 == "novel" ? "live" : $0 })
         guard !cleanOrder.isEmpty else { return visible }
         var rank: [String: Int] = [:]
         for (i, k) in cleanOrder.enumerated() where rank[k] == nil { rank[k] = i }
@@ -281,10 +281,10 @@ final class SourceGate: ObservableObject {
         return known + fresh
     }
 
-    func orderedBottomTabKeys(showMusic: Bool? = nil, showNovel: Bool? = nil) -> [String] {
+    func orderedBottomTabKeys(showMusic: Bool? = nil, showLive: Bool? = nil) -> [String] {
         Self.orderedBottomTabKeys(
             showMusic: showMusic ?? showMusicTab,
-            showNovel: showNovel ?? showNovelTab,
+            showLive: showLive ?? showLiveTab,
             savedOrder: bottomTabOrder
         )
     }
@@ -375,7 +375,7 @@ final class SourceGate: ObservableObject {
         let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if t.hasPrefix("folder:") || t.hasPrefix("site:") || t.hasPrefix("builtin:") { return t }
         switch t {
-        case "hongguo", "huangguo", "ai", "channels", "manga", "novel": return "builtin:" + t
+        case "hongguo", "huangguo", "ai", "channels", "live": return "builtin:" + t
         default:
             if t.hasPrefix("plugin:") || t.hasPrefix("cms:") { return "site:" + t }
             if t.hasPrefix("cms_") { return "site:cms:" + t }

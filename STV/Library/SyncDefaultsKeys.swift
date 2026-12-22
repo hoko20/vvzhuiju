@@ -42,13 +42,11 @@ enum SyncDefaultsKeys {
         "bottomTabLabels": "stv.home.bottomTabLabels",
         "pinnedSearchSources": "stv.search.pinnedSources",
         "showChannelsTab": "stv.home.showChannels",
-        "showMangaTab": "stv.home.showManga",
-        "showNovelTab": "stv.home.showNovel",
+        "showLiveTab": "stv.home.showLive",
         "showMusicTab": "stv.home.showMusic",
         "showTVBoxTab": "stv.home.showTVBox",
         "enableCMS": "stv.sources.enableCMS",
-        "adultChannels": "stv.sources.adultChannels",
-        "adultManga": "stv.sources.adultManga"
+        "adultChannels": "stv.sources.adultChannels"
     ]
 
     /// `portable` 顶层标量（分组 `portable`）→ 对应的本机键。

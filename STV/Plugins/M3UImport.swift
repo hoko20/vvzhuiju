@@ -249,7 +249,7 @@ enum M3UImport {
         let source = mainJS(channels)
         let hash = "sha256-" + Data(SHA256.hash(data: Data(source.utf8))).base64EncodedString()
         let manifest: [String: Any] = [
-            "schema": 1, "id": id, "name": name, "version": "1.0.0", "author": ["name": author], "type": "video", "adult": false,
+            "schema": 1, "id": id, "name": name, "version": "1.0.0", "author": ["name": author], "type": "live", "adult": false,
             "minAppVersion": "1.5", "entry": "main.js", "permissions": ["http": domains, "media": domains],
             "capabilities": ["home", "category", "search", "detail", "play"], "integrity": ["files": ["main.js": hash]],
         ]
@@ -291,11 +291,12 @@ enum M3UImport {
     private static let module = [
         "",
         "function find(id) { const c=channels.find(x => x.id===String(id)); if (!c) throw host.error('E_NOT_FOUND','频道不存在'); return c; }",
+        "const label = c => ({title:c.title, group:c.group, cover:c.cover, id:c.id, url:c.url, headers:c.headers, remarks:c.group});",
         "function page(items, n) { const size=50, p=Math.max(1,Number(n)||1); return {items:items.slice((p-1)*size,p*size),page:p,hasMore:p*size<items.length}; }",
         "export default {",
-        " home() { return {categories:Array.from(new Set(channels.map(x=>x.group))).map(x=>({id:x,name:x})),items:channels.slice(0,50)}; },",
-        " category({id,page:p}) { return page(channels.filter(x=>!id||x.group===id),p); },",
-        " search({keyword,page:p}) { return page(channels.filter(x=>x.title.toLowerCase().includes(String(keyword||'').toLowerCase())),p); },",
+        " home() { return {categories:Array.from(new Set(channels.map(x=>x.group))).map(x=>({id:x,name:x})),items:channels.slice(0,50).map(label)}; },",
+        " category({id,page:p}) { return page(channels.filter(x=>!id||x.group===id).map(label),p); },",
+        " search({keyword,page:p}) { return page(channels.filter(x=>x.title.toLowerCase().includes(String(keyword||'').toLowerCase())).map(label),p); },",
         " detail({id}) { const c=find(id); return {title:c.title,cover:c.cover,desc:'M3U 静态导入；原始内容归其权利人所有。',lines:[{name:c.group,episodes:[{id:c.id,name:c.title}]}]}; },",
         " play({episodeId}) { const c=find(episodeId); return {streams:[{url:c.url,headers:c.headers,format:/\\.m3u8(?:[?#]|$)/i.test(c.url)?'hls':'mp4'}]}; }",
         "};",

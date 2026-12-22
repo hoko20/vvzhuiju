@@ -84,8 +84,11 @@ protocol SiteProvider: Sendable {
 
 enum Sites {
     static let builtinSites: [DramaSource] = []
-    /// Enabled video/shortdrama/live plugins (no built-in third-party sites).
-    static var all: [DramaSource] { PluginStore.videoSources() }
+    /// Enabled 点播 sources (`video` / `shortdrama`). Live (`type: "live"`) plugins are deliberately excluded:
+    /// 直播只在底部「直播」Tab 里出现，不进首页、找剧和搜索。
+    static var all: [DramaSource] { PluginStore.vodSources() }
+    /// Enabled live sources — the 直播 Tab 的唯一数据源。
+    static var live: [DramaSource] { PluginStore.videoSources().filter(\.isLivePlugin) }
     static func provider(_ s: DramaSource) -> SiteProvider? {
         if s.pluginID != nil { return JSVideoProvider(source: s) }
         let p: SiteProvider?

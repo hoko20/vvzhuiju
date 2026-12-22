@@ -20,7 +20,7 @@ struct MangaHomeView: View {
     private var activeProvider: MangaProvider? { MangaFixtures.provider ?? source?.provider }
     /// Enabled comic plugins only; adult ones only behind the 成人漫画 switch.
     private static func visibleSources() -> [MangaSourceID] {
-        MangaSourceID.allCases.filter { !$0.isAdult || SourceGate.shared.showAdultManga }
+        MangaSourceID.allCases.filter { !$0.isAdult || SourceGate.shared.unlocked }
     }
 
     var body: some View {
@@ -203,7 +203,7 @@ private struct MangaContinueRow: View {
     @State private var managing = false
     @State private var confirmClear = false
     var body: some View {
-        let visibleAll = store.recent.filter { !$0.item.source.isAdult || SourceGate.shared.showAdultManga }
+        let visibleAll = store.recent.filter { !$0.item.source.isAdult || SourceGate.shared.unlocked }
         let recent = Array(visibleAll.prefix(10))
         if !recent.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
@@ -306,9 +306,9 @@ struct MangaLibraryView: View {
     @State private var deleting: MangaOffline?
     @State private var confirmClearHistory = false
     var body: some View {
-        let favorites = store.favorites.filter { !$0.source.isAdult || SourceGate.shared.showAdultManga }
-        let recent = store.recent.filter { !$0.item.source.isAdult || SourceGate.shared.showAdultManga }
-        let offline = store.offlineList.filter { !$0.item.source.isAdult || SourceGate.shared.showAdultManga }
+        let favorites = store.favorites.filter { !$0.source.isAdult || SourceGate.shared.unlocked }
+        let recent = store.recent.filter { !$0.item.source.isAdult || SourceGate.shared.unlocked }
+        let offline = store.offlineList.filter { !$0.item.source.isAdult || SourceGate.shared.unlocked }
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 if favorites.isEmpty && recent.isEmpty && offline.isEmpty {

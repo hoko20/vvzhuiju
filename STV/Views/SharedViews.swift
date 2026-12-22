@@ -175,10 +175,10 @@ extension View {
                         playlistId: p.id,
                         isLocalPlaylist: !p.isCloud
                     )
-                case .musicDailyRec(let list):
-                    MusicDailyRecView(initialTracks: list)
                 case .manga(let m): MangaDetailView(item: m)
                 case .mangaLibrary: MangaLibraryView()
+                case .musicDailyRec(let list):
+                    MusicDailyRecView(initialTracks: list)
                 case .tdChat(let id, let t): TDChatView(chatId: id, title: t)
                 case .plugins: PluginsView()
                 case .contentFilter: ContentFilterSettingsView()

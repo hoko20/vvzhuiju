@@ -32,7 +32,7 @@ struct SourcesView: View {
     }
 
     private var bottomTabSummary: String {
-        RootTabView.visibleItems(showMusic: gate.showMusicTab, showNovel: gate.showNovelTab)
+        RootTabView.visibleItems(showMusic: gate.showMusicTab, showLive: gate.showLiveTab)
             .map(\.title)
             .joined(separator: " · ")
     }
@@ -58,8 +58,7 @@ struct SourcesView: View {
                         }
                         .accessibilityIdentifier("sources.bottomTabOrder")
                         DSToggleRow("显示「频道」标签", isOn: Binding(get: { gate.showChannelsTab }, set: { gate.setShowChannelsTab($0) }), icon: "paperplane")
-                        DSToggleRow("显示「漫画」标签", isOn: Binding(get: { gate.showMangaTab }, set: { gate.setShowMangaTab($0) }), icon: "book")
-                        DSToggleRow("底部导航显示「小说」", isOn: Binding(get: { gate.showNovelTab }, set: { gate.setShowNovelTab($0) }), icon: "text.book.closed", subtitle: "在底部导航栏（平板侧栏）显示独立小说入口，与音乐平级")
+                        DSToggleRow("底部导航显示「直播」", isOn: Binding(get: { gate.showLiveTab }, set: { gate.setShowLiveTab($0) }), icon: "tv", subtitle: "在底部导航栏（平板侧栏）显示独立直播入口；直播内容只在这个 Tab 里出现")
                         DSToggleRow("底部导航显示「音乐」", isOn: Binding(get: { gate.showMusicTab }, set: { gate.setShowMusicTab($0) }), icon: "music.note", subtitle: "在底部导航栏（平板侧栏）显示独立音乐入口")
                     }
                     DSSection("插件", separatorInset: 58) {
@@ -98,14 +97,12 @@ struct SourcesView: View {
                             }
                         }
                     }
-                    DSSection("频道与漫画（默认隐藏）",
-                              footer: "开启后，已安装的成人插件、频道或漫画源才会出现在「发现」和「搜索」里；关闭后收藏、观看记录仍保留在本机，只是不再显示。",
+                    DSSection("成人频道（默认隐藏）",
+                              footer: "开启后，已标记为成人的 Telegram 频道才会出现在「频道」里；关闭后收藏与观看记录仍保留在本机，只是不再显示。",
                               separatorInset: 58) {
                         DSToggleRow("成人 Telegram 频道", isOn: Binding(get: { gate.adultChannels }, set: { gate.setAdultChannels($0) }), icon: "paperplane",
                                     subtitle: "你标记为成人的 Telegram 频道；开启后才出现在「频道」")
                             .accessibilityIdentifier("sources.adultChannels")
-                        DSToggleRow("成人漫画源", isOn: Binding(get: { gate.adultManga }, set: { gate.setAdultManga($0) }), icon: "book.closed",
-                                    subtitle: "控制你自行安装的成人漫画插件；插件结果一律过滤未成年人相关标签")
                     }
                     playback
                     danmakuPreferences
@@ -350,7 +347,7 @@ struct SourcesView: View {
         }
 
         private func reloadItems() {
-            items = RootTabView.visibleItems(showMusic: gate.showMusicTab, showNovel: gate.showNovelTab)
+            items = RootTabView.visibleItems(showMusic: gate.showMusicTab, showLive: gate.showLiveTab)
         }
 
         var body: some View {
@@ -755,21 +752,6 @@ struct LicensesView: View {
                 .padding(16)
                 .dsCard(18)
                 PlayerCoreLicenses()
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("JMComic-Crawler-Python").font(.headline).foregroundStyle(STVTheme.text)
-                    Text("MIT License · Copyright © hect0x7").font(.subheadline).foregroundStyle(STVTheme.secondary)
-                    Link("github.com/hect0x7/JMComic-Crawler-Python", destination: URL(string: "https://github.com/hect0x7/JMComic-Crawler-Python")!).font(.subheadline).tint(STVTheme.accent)
-                    Text("18comic 插件的图片分段还原（get_num / decode）参考该项目公开的算法，代码为独立的 Swift/JS 实现。").font(.caption).foregroundStyle(STVTheme.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
-                .dsCard(18)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("MangaDex API · 包子漫画 · Telegram 网页预览").font(.headline).foregroundStyle(STVTheme.text)
-                    Text("漫画与频道解析均为本应用独立实现；MangaDex 只请求全年龄/轻度分级内容。").font(.caption).foregroundStyle(STVTheme.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
                 .dsCard(18)
             }.padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 32)
         }

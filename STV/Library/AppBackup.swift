@@ -115,13 +115,11 @@ enum AppBackup {
             var bottomTabLabels: [String: String]? = nil
             var pinnedSearchSources: [String]? = nil
             var showChannelsTab: Bool? = nil
-            var showMangaTab: Bool? = nil
-            var showNovelTab: Bool? = nil
+            var showLiveTab: Bool? = nil
             var showMusicTab: Bool? = nil
             var showTVBoxTab: Bool? = nil
             var enableCMS: Bool? = nil
             var adultChannels: Bool? = nil
-            var adultManga: Bool? = nil
         }
         struct TGChannelItem: Codable {
             var username: String
@@ -1210,13 +1208,11 @@ enum AppBackup {
             bottomTabLabels: gate.bottomTabLabels,
             pinnedSearchSources: gate.pinnedSearchSources,
             showChannelsTab: gate.showChannelsTab,
-            showMangaTab: gate.showMangaTab,
-            showNovelTab: gate.showNovelTab,
+            showLiveTab: gate.showLiveTab,
             showMusicTab: gate.showMusicTab,
             showTVBoxTab: nil,
             enableCMS: nil,
-            adultChannels: gate.adultChannels,
-            adultManga: gate.adultManga
+            adultChannels: gate.adultChannels
         )
 
         return PortableData(
@@ -1704,11 +1700,9 @@ enum AppBackup {
                 writeFoundationDefaultIfChanged(incPinned, current: gate.pinnedSearchSources, key: "stv.search.pinnedSources", into: d)
             }
             if let v = hp.showChannelsTab { writeBoolDefaultIfChanged(v, current: gate.showChannelsTab, key: "stv.home.showChannels", into: d) }
-            if let v = hp.showMangaTab { writeBoolDefaultIfChanged(v, current: gate.showMangaTab, key: "stv.home.showManga", into: d) }
-            if let v = hp.showNovelTab { writeBoolDefaultIfChanged(v, current: gate.showNovelTab, key: "stv.home.showNovel", into: d) }
+            if let v = hp.showLiveTab { writeBoolDefaultIfChanged(v, current: gate.showLiveTab, key: "stv.home.showLive", into: d) }
             if let v = hp.showMusicTab { writeBoolDefaultIfChanged(v, current: gate.showMusicTab, key: "stv.home.showMusic", into: d) }
             if let v = hp.adultChannels { writeBoolDefaultIfChanged(v, current: gate.adultChannels, key: "stv.sources.adultChannels", into: d) }
-            if let v = hp.adultManga { writeBoolDefaultIfChanged(v, current: gate.adultManga, key: "stv.sources.adultManga", into: d) }
         }
 
         if let v = portable.adultUnlocked {
