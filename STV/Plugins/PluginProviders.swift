@@ -1043,6 +1043,21 @@ struct JSVideoProvider: SiteProvider {
             }()
             var h = PluginOut.headers(st["headers"])
             if h["User-Agent"] == nil { h["User-Agent"] = rec.learnedUA ?? PluginHostContext.defaultUA }
+            // Safe `#EXTVLCOPT` playback-tuning options from M3U import. Strictly whitelisted so a plugin
+            // cannot inject arbitrary mpv options (output modules, scripts, local files, network bypass).
+            let allowedMPVOptions: Set<String> = ["network-caching", "live-caching", "file-caching", "avcodec-threads", "rtsp-transport"]
+            var mpvOptions: [String] = []
+            for item in (st["options"] as? [Any] ?? []).prefix(16) {
+                guard let text = item as? String else { continue }
+                let kv = text.split(separator: "=", maxSplits: 1)
+                guard kv.count == 2 else { continue }
+                let k = String(kv[0]).lowercased()
+                let v = String(kv[1])
+                guard allowedMPVOptions.contains(k), v.utf8.count <= 24,
+                      v.unicodeScalars.allSatisfy({ ($0.value >= 0x30 && $0.value <= 0x39) || $0.value == 0x2D || ($0.value >= 0x61 && $0.value <= 0x7A) }) else { continue }
+                let line = "\(k)=\(v)"
+                if !mpvOptions.contains(line) { mpvOptions.append(line) }
+            }
             let mimeHint: String? = {
                 if fmt == "hls" || fmt == "m3u8" || inlineManifest != nil { return "application/x-mpegURL" }
                 if fmt == "mp4" { return "video/mp4" }
@@ -1053,7 +1068,7 @@ struct JSVideoProvider: SiteProvider {
                 return nil
             }()
             streams.append(HGStream(streamId: "p\(i)", quality: PluginOut.s(st["name"], max: 40).nonEmptyOr(host), url: u, key: key,
-                                    kind: kind, headers: h, format: mimeHint, hlsManifest: inlineManifest))
+                                    kind: kind, headers: h, format: mimeHint, hlsManifest: inlineManifest, options: mpvOptions))
         }
         guard let first = streams.first else { throw ProviderError.upstream("插件没有返回可播放的公网 HTTPS 地址") }
         let danmakuURL = PluginDanmaku.capturePlayDanmaku(

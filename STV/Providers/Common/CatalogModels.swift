@@ -263,6 +263,8 @@ struct HGStream: Hashable, Identifiable {
     var lan: Bool? = nil
     /// Optional pre-resolved/rewritten HLS playlist text (e.g. plugins decrypting out-of-band AES-128 keys).
     var hlsManifest: String? = nil
+    /// Safe `#EXTVLCOPT` playback-tuning options (`key=value`) forwarded to the MPV engine.
+    var options: [String] = []
     var id: String { streamId ?? quality ?? url }
 }
 

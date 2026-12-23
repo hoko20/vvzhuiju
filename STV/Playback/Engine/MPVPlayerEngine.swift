@@ -750,6 +750,20 @@ final class MPVMetalView: UIView {
         _ = mpv_set_property_string(handle, "user-agent", merged["User-Agent"] ?? SiteHTTP.userAgent)
         _ = mpv_set_property_string(handle, "referrer", merged["Referer"] ?? "")
         _ = mpv_set_property_string(handle, "http-header-fields", Self.headerFields(merged))
+        // Per-channel `#EXTVLCOPT` playback tuning (strictly whitelisted in M3UImport / JSVideoProvider).
+        let tuned = stream?.options ?? []
+        if !tuned.isEmpty {
+            var lavf = "reconnect=1,reconnect_streamed=1,reconnect_delay_max=3"
+            if tuned.contains("rtsp-transport=tcp") { lavf += ",rtsp_transport=tcp" }
+            _ = mpv_set_property_string(handle, "stream-lavf-o", lavf)
+            for opt in tuned {
+                let kv = opt.split(separator: "=", maxSplits: 1)
+                guard kv.count == 2 else { continue }
+                let k = String(kv[0]), v = String(kv[1])
+                if k == "rtsp-transport" { continue }
+                _ = mpv_set_property_string(handle, k, v)
+            }
+        }
         _ = mpv_set_property_string(handle, "start", (start ?? 0) > 0 ? String(format: "%.3f", start ?? 0) : "none")
         _ = mpv_set_property_string(handle, "aid", "auto")
         var vol: Double = 100

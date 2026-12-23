@@ -8,6 +8,7 @@ import Foundation
 /// platform-path FLV detection + an HLS fallback stream; `bundle()` recomputes the integrity hash accordingly.
 /// Public HTTP, non-443 ports and public IP literals are accepted so desktop-compatible IPTV channels work on iOS too,
 /// while NetGuard still blocks loopback / LAN / CGNAT / multicast targets.
+/// Safe `#EXTVLCOPT` headers and playback-tuning options are forwarded to the MPV engine via `HGStream.options`.
 enum M3UImport {
     struct Rejected: LocalizedError {
         let code: String
@@ -27,6 +28,8 @@ enum M3UImport {
         let id: String
         let url: String
         let headers: [Header]
+        /// Safe `#EXTVLCOPT` playback-tuning options translated to libmpv (`key=value`), per channel.
+        var options: [String] = []
     }
 
     private static let messages: [String: String] = [
@@ -69,6 +72,26 @@ enum M3UImport {
     }
     private static func trim(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    /// Extra `#EXTVLCOPT:http-header=Name: Value` headers that help IPTV/CDN playback without carrying credentials.
+    private static let allowedExtraHeaders: Set<String> = ["origin", "accept-language", "x-requested-with"]
+    private static func extraHeaderName(_ key: String) -> String {
+        switch key {
+        case "origin": "Origin"
+        case "accept-language": "Accept-Language"
+        default: "X-Requested-With"
+        }
+    }
+    private static func setHeader(_ headers: inout [Header], _ name: String, _ value: String) {
+        if let i = headers.firstIndex(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+            headers[i] = Header(name: name, value: value)
+        } else {
+            headers.append(Header(name: name, value: value))
+        }
+    }
+    private static func addOption(_ options: inout [String], _ option: String) {
+        if !options.contains(option) { options.append(option) }
+    }
+
     /// True when the text claims to be an extended M3U, so the caller routes it here instead of the .idjplugin parser.
     static func isChannelList(_ text: String) -> Bool {
         text.trimmingCharacters(in: CharacterSet(charactersIn: "\u{FEFF} \t\r\n")).hasPrefix("#EXTM3U")
@@ -98,6 +121,7 @@ enum M3UImport {
         var items: [Channel] = []
         var meta: (title: String, group: String, cover: String?)? = nil
         var headers: [Header] = []
+        var options: [String] = []
         for raw in lines.dropFirst() {
             let line = trim(raw)
             if line.isEmpty { continue }
@@ -116,20 +140,43 @@ enum M3UImport {
                 let cover = try attrs["tvg-logo"].flatMap { $0.isEmpty ? nil : $0 }.map { try publicURL($0, base: base).url }
                 meta = (title, group, cover)
                 headers = []
+                options = []
             } else if line.hasPrefix("#EXTGRP:"), let current = meta {
                 let group = trim(String(line.dropFirst("#EXTGRP:".count)))
                 meta = (current.title, group.isEmpty ? "全部" : group, current.cover)
             } else if line.hasPrefix("#EXTVLCOPT:") {
                 let option = String(line.dropFirst("#EXTVLCOPT:".count))
                 let parts = option.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-                let key = String(parts[0])
+                let key = String(parts[0]).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                 let value = parts.count > 1 ? String(parts[1]) : ""
-                let mapped = ["http-referrer": "Referer", "http-user-agent": "User-Agent"][key.lowercased()]
-                guard meta != nil, let mapped, value.unicodeScalars.count <= 500,
+                guard meta != nil, value.unicodeScalars.count <= 500,
                       !value.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) else { throw reject("unsafe_option", key) }
-                if mapped == "Referer" { _ = try publicURL(value, base: nil) }
-                if let i = headers.firstIndex(where: { $0.name == mapped }) { headers[i] = Header(name: mapped, value: value) }
-                else { headers.append(Header(name: mapped, value: value)) }
+                switch key {
+                case "http-user-agent":
+                    setHeader(&headers, "User-Agent", value)
+                case "http-referrer":
+                    _ = try publicURL(value, base: nil)
+                    setHeader(&headers, "Referer", value)
+                case "http-header":
+                    // VLC's `#EXTVLCOPT:http-header=Name: Value` form; only non-credential headers are accepted.
+                    let hv = value.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+                    guard hv.count == 2 else { throw reject("unsafe_option", key) }
+                    let hk = String(hv[0]).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                    let val = trim(String(hv[1]))
+                    guard allowedExtraHeaders.contains(hk), !val.isEmpty else { throw reject("unsafe_option", key) }
+                    setHeader(&headers, extraHeaderName(hk), val)
+                case "network-caching", "live-caching", "file-caching":
+                    guard let ms = Int(value), (0...60000).contains(ms) else { throw reject("unsafe_option", key) }
+                    addOption(&options, "\(key)=\(ms)")
+                case "avcodec-threads":
+                    guard let n = Int(value), (1...16).contains(n) else { throw reject("unsafe_option", key) }
+                    addOption(&options, "avcodec-threads=\(n)")
+                case "rtsp-tcp":
+                    guard value.isEmpty || ["1", "true", "yes"].contains(value.lowercased()) else { throw reject("unsafe_option", key) }
+                    addOption(&options, "rtsp-transport=tcp")
+                default:
+                    throw reject("unsafe_option", key)
+                }
             } else if line.hasPrefix("#KODIPROP:") || line.hasPrefix("#EXTHTTP:") {
                 throw reject("drm_directive")
             } else if line.hasPrefix("#") {
@@ -138,7 +185,7 @@ enum M3UImport {
                 guard let current = meta else { throw reject("url_before_extinf") }
                 if line.contains("|") { throw reject("inline_headers") }
                 let url = try publicURL(line, base: base).url
-                items.append(Channel(title: current.title, group: current.group, cover: current.cover, id: String(items.count + 1), url: url, headers: headers))
+                items.append(Channel(title: current.title, group: current.group, cover: current.cover, id: String(items.count + 1), url: url, headers: headers, options: options))
                 meta = nil
             }
         }
@@ -270,7 +317,7 @@ enum M3UImport {
         let source = mainJS(channels)
         let hash = "sha256-" + Data(SHA256.hash(data: Data(source.utf8))).base64EncodedString()
         let manifest: [String: Any] = [
-            "schema": 1, "id": id, "name": name, "version": "1.0.4", "author": ["name": author], "type": "live", "adult": false,
+            "schema": 1, "id": id, "name": name, "version": "1.0.5", "author": ["name": author], "type": "live", "adult": false,
             "minAppVersion": "1.5", "entry": "main.js", "permissions": ["http": domains, "media": domains],
             "capabilities": ["home", "category", "search", "detail", "play"], "integrity": ["files": ["main.js": hash]],
         ]
@@ -286,7 +333,11 @@ enum M3UImport {
             if let cover = c.cover { s += ", \"cover\": " + quote(cover) }
             s += ", \"id\": " + quote(c.id) + ", \"url\": " + quote(c.url) + ", \"headers\": {"
             s += c.headers.map { quote($0.name) + ": " + quote($0.value) }.joined(separator: ", ")
-            s += "}}"
+            s += "}"
+            if !c.options.isEmpty {
+                s += ", \"options\": [" + c.options.map { quote($0) }.joined(separator: ", ") + "]"
+            }
+            s += "}"
         }
         return s + "];\n" + module
     }
@@ -319,7 +370,7 @@ enum M3UImport {
         " category({id,page:p}) { return page(channels.filter(x=>!id||x.group===id).map(label),p); },",
         " search({keyword,page:p}) { return page(channels.filter(x=>x.title.toLowerCase().includes(String(keyword||'').toLowerCase())).map(label),p); },",
         " detail({id}) { const c=find(id); const eps=channels.map(x=>({id:x.id,name:x.title,group:x.group})); return {title:c.title,cover:c.cover,isLive:true,desc:'M3U 静态导入；原始内容归其权利人所有。',lines:[{name:'全部频道',episodes:eps}]}; },",
-        " play({episodeId}) { const c=find(episodeId); const u=c.url; const live=/\\/(?:huya|douyu|yy|bilibili)\\//i.test(u); const f=/\\.m3u8(?:[?#]|$)/i.test(u)?'hls':(/\\.mp4(?:[?#]|$)/i.test(u)?'mp4':(live||/flv/i.test(u)?'flv':'')); const streams=[{name:'主线路',url:u,headers:c.headers,format:f}]; if(f==='flv') streams.push({name:'备用线路',url:u,headers:c.headers,format:'hls'}); return {streams}; },",
+        " play({episodeId}) { const c=find(episodeId); const u=c.url; const live=/\\/(?:huya|douyu|yy|bilibili)\\//i.test(u); const f=/\\.m3u8(?:[?#]|$)/i.test(u)?'hls':(/\\.mp4(?:[?#]|$)/i.test(u)?'mp4':(live||/flv/i.test(u)?'flv':'')); const opts=c.options||[]; const streams=[{name:'主线路',url:u,headers:c.headers,format:f,options:opts}]; if(f==='flv') streams.push({name:'备用线路',url:u,headers:c.headers,format:'hls',options:opts}); return {streams}; },",
         "};",
         "",
     ].joined(separator: "\n")

@@ -42,6 +42,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            STRIP_INSTALLED_PRODUCT=YES \
+            COPY_PHASE_STRIP=YES \
+            STRIP_STYLE=all \
+            DEBUG_INFORMATION_FORMAT=dwarf \
+            DEAD_CODE_STRIPPING=YES \
             build 2>&1 | tee build.log
 
       - name: Package IPA
