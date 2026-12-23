@@ -54,6 +54,9 @@ jobs:
         run: |
           APP="build/Build/Products/Release-iphoneos/STV.app"
           test -d "$APP"
+          # CODE_SIGNING_ALLOWED=NO skips Xcode's implicit strip step; strip local/STAB symbols
+          # explicitly so the unsigned IPA does not ship ~140 MiB of debug/path metadata.
+          "$(xcrun --find strip)" -x "$APP/STV"
           ls -lh "$APP/STV"
           rm -rf Payload
           mkdir -p Payload
