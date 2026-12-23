@@ -809,36 +809,11 @@ struct PlayerScreen: View {
         dismiss()
     }
 
-    /// 直播播放页的常驻频道入口：直接进入完整频道表换台，不必返回直播首页重新选。
-    @ViewBuilder private var liveChannelsEntry: some View {
-        if co.channelList {
-            Button { toggle(.episodes) } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "list.bullet")
-                        .font(.system(size: 13, weight: .semibold))
-                    Text("频道").font(.system(size: 13, weight: .semibold))
-                    Text("\(co.episodes.count)")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced).monospacedDigit())
-                        .foregroundStyle(.white.opacity(0.62))
-                }
-                .foregroundStyle(panel == .episodes ? PlayerPalette.signal : PlayerPalette.ivory)
-                .padding(.horizontal, 12).frame(height: 34)
-                .background(panel == .episodes ? PlayerPalette.signalSoft : Color.white.opacity(0.12), in: Capsule())
-                .overlay(Capsule().strokeBorder(panel == .episodes ? PlayerPalette.signal.opacity(0.55) : .white.opacity(0.14), lineWidth: 0.5))
-                .contentShape(Capsule())
-            }
-            .buttonStyle(PressScale())
-            .accessibilityLabel("频道列表，共 \(co.episodes.count) 个频道")
-            .accessibilityIdentifier("player.channelsEntry")
-        }
-    }
-
     private func portraitControls(_ full: CGSize, ins: EdgeInsets, chrome: Bool, interactive: Bool) -> some View {
         VStack(spacing: 0) {
             LiquidGlassGroup(spacing: 12) {
                 HStack(spacing: 12) {
                     PlayerIconButton(symbol: "chevron.left", label: "返回") { exitPlayer() }
-                    liveChannelsEntry
                     Spacer()
                     PlayerIconCluster {
                         PlayerClusterIcon(symbol: "pip.enter", label: "画中画") { co.togglePiP() }
@@ -1016,7 +991,6 @@ struct PlayerScreen: View {
                 HStack(spacing: 10) {
                     PlayerIconButton(symbol: "chevron.left", label: "返回") { exitPlayer() }
                         .opacity(dim).modifier(ChromeFade(on: chrome))
-                    liveChannelsEntry
                     if let i = co.current, co.episodes.indices.contains(i) {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(mainTitle(i))

@@ -6,6 +6,8 @@ import Foundation
 /// is executed and no cookie is copied. Rejections match the script case by case (shared/legado-port/m3u-cases.json).
 /// The generated main.js extends the reference script with full-channel `detail()`, per-channel `group`, and
 /// platform-path FLV detection + an HLS fallback stream; `bundle()` recomputes the integrity hash accordingly.
+/// Public HTTP, non-443 ports and public IP literals are accepted so desktop-compatible IPTV channels work on iOS too,
+/// while NetGuard still blocks loopback / LAN / CGNAT / multicast targets.
 enum M3UImport {
     struct Rejected: LocalizedError {
         let code: String
@@ -36,11 +38,11 @@ enum M3UImport {
         "drm_directive": "包含 DRM / 认证 / 额外 HTTP 指令，需要单独审核的适配器",
         "url_before_extinf": "播放地址前缺少 #EXTINF",
         "inline_headers": "不支持地址里内联的 HTTP 头（|…），请改用 #EXTVLCOPT",
-        "https_required": "只支持 HTTPS 播放地址",
+        "https_required": "只支持 HTTP(S) 播放地址",
         "empty_list": "频道列表为空或被截断",
         "url_chars": "地址含空白、控制字符或反斜杠",
         "url_scheme": "只支持不带账号密码的 HTTP(S) 地址",
-        "url_port": "非标准端口需要单独审核的适配器",
+        "url_port": "端口无效或超出范围",
         "url_ambiguous_host": "纯数字、末尾带点或非 ASCII 的主机名需要单独审核的适配器",
         "url_invalid_host": "主机名无效",
         "url_local_host": "不支持本地主机名",
@@ -136,7 +138,6 @@ enum M3UImport {
                 guard let current = meta else { throw reject("url_before_extinf") }
                 if line.contains("|") { throw reject("inline_headers") }
                 let url = try publicURL(line, base: base).url
-                if split(url).scheme != "https" { throw reject("https_required") }
                 items.append(Channel(title: current.title, group: current.group, cover: current.cover, id: String(items.count + 1), url: url, headers: headers))
                 meta = nil
             }
@@ -217,22 +218,39 @@ enum M3UImport {
         s.replacingOccurrences(of: "+", with: " ").removingPercentEncoding ?? s
     }
 
-    /// The script's `public_url`: the joined URL and its lowercased host, or Rejected with the script's reason.
+    /// Percent-encode non-ASCII UTF-8 bytes so Chinese channel paths/queries survive `URL(string:)`,
+    /// AVPlayer and MPV unchanged. Existing `%XX` escapes and ASCII URL delimiters stay intact.
+    private static func encodedURL(_ raw: String) -> String {
+        var out = ""
+        out.reserveCapacity(raw.utf8.count)
+        for b in raw.utf8 {
+            if b < 0x80 { out.append(Character(UnicodeScalar(b))) }
+            else { out += String(format: "%%%02X", b) }
+        }
+        return out
+    }
+
+    /// The script's `public_url`, extended for desktop-compatible IPTV lists: public HTTP(S), any valid port and
+    /// public IP literals are allowed, while credentials, local hosts, private/reserved IPs and signed query
+    /// parameters stay rejected. Returns the joined URL and its lowercased host.
     static func publicURL(_ raw: String, base: String?) throws -> (url: String, host: String) {
-        let url = join(base, trim(raw))
+        let url = encodedURL(join(base, trim(raw)))
         if url.unicodeScalars.contains(where: { $0.value <= 0x20 || $0.value == 0x7F || $0 == "\\" }) { throw reject("url_chars") }
         let u = split(url)
         guard u.scheme == "https" || u.scheme == "http", let host = u.host, !u.credentials else { throw reject("url_scheme") }
         if let text = u.portText {
-            guard text.unicodeScalars.allSatisfy({ $0.value >= 0x30 && $0.value <= 0x39 }), let port = Int(text), (0...65535).contains(port) else { throw reject("url_port") }
-            if port != 0 && port != (u.scheme == "https" ? 443 : 80) { throw reject("url_port") }
+            guard text.unicodeScalars.allSatisfy({ $0.value >= 0x30 && $0.value <= 0x39 }), let port = Int(text), (1...65535).contains(port) else { throw reject("url_port") }
         }
         let labels = host.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
-        if host.unicodeScalars.contains(where: { $0.value > 127 }) || host.hasSuffix(".") || labels.allSatisfy({ matches(numericLabel, $0) }) {
-            throw reject("url_ambiguous_host")
+        if NetGuard.isIPLiteral(host) {
+            guard !NetGuard.isBlockedIP(host) else { throw reject("url_local_host") }
+        } else {
+            if host.unicodeScalars.contains(where: { $0.value > 127 }) || host.hasSuffix(".") || labels.allSatisfy({ matches(numericLabel, $0) }) {
+                throw reject("url_ambiguous_host")
+            }
+            if !matches(dnsName, host) { throw reject("url_invalid_host") }
+            if host == "localhost" || host.hasSuffix(".local") || host.hasSuffix(".localhost") || host.hasSuffix(".internal") { throw reject("url_local_host") }
         }
-        if !matches(dnsName, host) { throw reject("url_invalid_host") }
-        if host == "localhost" || host.hasSuffix(".local") || host.hasSuffix(".localhost") || host.hasSuffix(".internal") { throw reject("url_local_host") }
         let pairs = (u.query.components(separatedBy: "&") + u.fragment.components(separatedBy: "&")).filter { !$0.isEmpty }
         let keys = pairs.map { decode(String($0.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)[0])) }
         if keys.contains(where: { matches(sensitiveKey, $0) }) { throw reject("url_signed") }
@@ -246,11 +264,13 @@ enum M3UImport {
         for c in channels {
             for u in [c.url, c.cover].compactMap({ $0 }) { hosts.insert(try publicURL(u, base: nil).host) }
         }
-        let domains = hosts.sorted()
+        // Manifest permissions only accept domain rules (no bare IP literals); IP-hosted channels are
+        // still playable because JSVideoProvider.resolve() validates them with NetGuard, not DomainRule.
+        let domains = hosts.sorted().filter { DomainRule($0) != nil }
         let source = mainJS(channels)
         let hash = "sha256-" + Data(SHA256.hash(data: Data(source.utf8))).base64EncodedString()
         let manifest: [String: Any] = [
-            "schema": 1, "id": id, "name": name, "version": "1.0.3", "author": ["name": author], "type": "live", "adult": false,
+            "schema": 1, "id": id, "name": name, "version": "1.0.4", "author": ["name": author], "type": "live", "adult": false,
             "minAppVersion": "1.5", "entry": "main.js", "permissions": ["http": domains, "media": domains],
             "capabilities": ["home", "category", "search", "detail", "play"], "integrity": ["files": ["main.js": hash]],
         ]

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """把 4K追剧 内置的 live_channels.json 转成 iOS 扩展 M3U 频道表。
 
-过滤规则与 iDuanJu 的 M3UImport.swift 对齐：https、443、无账号密码、无签名/凭证参数、
-主机名为规范 DNS（IPv6 字面量与纯数字主机不放行）。
+过滤规则与 iDuanJu 的 M3UImport.swift 对齐：公网 http/https、任意合法端口、公网 IP 字面量、
+无账号密码、无签名/凭证参数；内网/回环/CGNAT/保留 IP 与本地主机名仍被拦截。
 
 输出两份：
   4K直播-iOS.m3u          全部频道（含 FLV，iOS 侧靠 libmpv/FFmpeg 内核播放）
@@ -10,6 +10,7 @@
 """
 import collections
 import io
+import ipaddress
 import json
 import re
 from urllib.parse import unquote_plus, urlsplit
@@ -37,21 +38,24 @@ def check(c, allow_flv):
     if any(ch in url for ch in (" ", "\\", "|")):
         return None, "地址含空格/竖线"
     u = urlsplit(url)
-    if u.scheme != "https":
-        return None, "非 https"
+    if u.scheme not in ("https", "http"):
+        return None, "非 http(s)"
     if u.username or u.password:
         return None, "带账号密码"
-    if u.port and u.port != 443:
-        return None, "非 443 端口"
+    if u.port is not None and not (1 <= u.port <= 65535):
+        return None, "端口无效"
     host = (u.hostname or "").lower()
     if not host or any(ord(ch) > 127 for ch in host) or host.endswith("."):
         return None, "主机名不规范"
-    if all(NUMERIC.match(p) for p in host.split(".")):
-        return None, "纯数字主机"
-    if not DNS.match(host):
-        return None, "主机名不规范"
-    if host == "localhost" or host.endswith((".local", ".localhost", ".internal")):
-        return None, "本地主机"
+    try:
+        ip = ipaddress.ip_address(host)
+        if not ip.is_global:
+            return None, "内网/保留 IP"
+    except ValueError:
+        if all(NUMERIC.match(p) for p in host.split(".")):
+            return None, "纯数字主机"
+        if not DNS.match(host) or host == "localhost" or host.endswith((".local", ".localhost", ".internal")):
+            return None, "主机名不规范/本地主机"
     pairs = [p for p in (u.query + "&" + u.fragment).split("&") if p]
     keys = [unquote_plus(p.split("=")[0]) for p in pairs]
     if any(SENSITIVE.match(k) for k in keys):
@@ -61,6 +65,11 @@ def check(c, allow_flv):
 
 def esc(s):
     return (s or "").replace('"', "'").replace("\r", " ").replace("\n", " ").strip()
+
+
+def encode_url(s):
+    """Percent-encode non-ASCII UTF-8 bytes (Chinese paths/queries) so iOS URL(string:) accepts them."""
+    return "".join(chr(b) if b < 0x80 else "%%%02X" % b for b in s.encode("utf-8"))
 
 
 def build(data, allow_flv, out):
@@ -98,7 +107,7 @@ def build(data, allow_flv, out):
         ua = (c.get("ua") or "").strip()
         if ua:
             lines.append("#EXTVLCOPT:http-user-agent=%s" % esc(ua))
-        lines.append(c["url"].strip())
+        lines.append(encode_url(c["url"].strip()))
 
     text = "\n".join(lines) + "\n"
     io.open(out, "w", encoding="utf-8", newline="\n").write(text)

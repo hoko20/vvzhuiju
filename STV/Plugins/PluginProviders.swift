@@ -998,12 +998,17 @@ struct JSVideoProvider: SiteProvider {
         }()
         var streams: [HGStream] = []
         for (i, st) in rawStreams.prefix(12).enumerated() {
-            let u = PluginOut.url(st["url"])
-            // Session-authorized playback URLs: allow any public HTTPS-443 CDN host (including public
-            // IP-literal nodes with valid IP TLS certs) while enforcing strict scheme/port/credential/
-            // non-private-IP/public-DNS SSRF guards.
-            guard let url = URL(string: u), let host = url.host, url.scheme == "https", url.user == nil, url.password == nil, (url.port == nil || url.port == 443) else {
-                PluginLog.add(pluginID, "✕ 丢弃非公网 HTTPS 的流地址 \(URL(string: u)?.host ?? u.prefix(40).description)")
+            let rawURL = PluginOut.url(st["url"])
+            // Some IPTV lists keep unencoded Chinese characters in paths/queries; normalise them before
+            // URL(string:) so AVPlayer / MPV / the local HLS proxy receive a valid ASCII URL.
+            let u = URL(string: rawURL) != nil ? rawURL : (rawURL.addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed) ?? rawURL)
+            // Public HTTP(S) on any valid port is allowed (matches desktop players); private/loopback/CGNAT
+            // targets are still rejected by NetGuard below. No credentials or malformed URLs are accepted.
+            guard let url = URL(string: u), let host = url.host,
+                  url.scheme == "https" || url.scheme == "http",
+                  url.user == nil, url.password == nil,
+                  (url.port == nil || (1...65535).contains(url.port)) else {
+                PluginLog.add(pluginID, "✕ 丢弃非公网 HTTP(S) 的流地址 \(URL(string: u)?.host ?? u.prefix(40).description)")
                 continue
             }
             let cleanHost = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))

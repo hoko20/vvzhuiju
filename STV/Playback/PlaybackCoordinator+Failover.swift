@@ -416,7 +416,7 @@ extension PlaybackCoordinator {
                 // Tell the core what a nameless address carries (the panel keeps comparing the untouched `chosen`).
                 var opened = chosen[i]
                 if case .remote(let u, _) = src, MediaContainer.of(u, stream: opened) == .unknown, let mime = container.mime { opened?.format = mime }
-                if next.kind == .mpv { MPVPlayerEngine.loadTimeout = hasAlternative(i, src: src) ? (series.source.isDynamic ? patience : 10) : 25 }
+                if next.kind == .mpv { MPVPlayerEngine.loadTimeout = hasAlternative(i, src: src) ? (channelList ? max(patience + 4, 18) : (series.source.isDynamic ? patience : 10)) : 25 }
                 do {
                     try await next.load(src, stream: opened, start: start, title: title)
                 } catch is CancellationError {
@@ -477,9 +477,9 @@ extension PlaybackCoordinator {
         }
     }
 
-    /// Seconds to the first frame. Live relay streams (FLV/HLS) often need longer to deliver the first keyframe;
-    /// giving them 9 s avoids mistaking a slow live channel for a dead one before failover kicks in.
-    var patience: Double { isLive ? 9 : (series.source.isLongVideo ? 15 : (series.source.isDynamic ? 8 : 15)) }
+    /// Seconds to the first frame. Live relays (FLV/HLS, often via 302 to a platform CDN) can take longer on
+    /// cellular networks; 14 s avoids mistaking a slow live channel for a dead one before failover kicks in.
+    var patience: Double { isLive ? 14 : (series.source.isLongVideo ? 15 : (series.source.isDynamic ? 8 : 15)) }
 
     /// No frame after a while: move on instead of leaving a spinner. A user pause, an interruption or background time never
     /// counts as a stall.
