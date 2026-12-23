@@ -1007,7 +1007,7 @@ struct JSVideoProvider: SiteProvider {
             guard let url = URL(string: u), let host = url.host,
                   url.scheme == "https" || url.scheme == "http",
                   url.user == nil, url.password == nil,
-                  (url.port == nil || (1...65535).contains(url.port)) else {
+                  (url.port.map { (1...65535).contains($0) } ?? true) else {
                 PluginLog.add(pluginID, "✕ 丢弃非公网 HTTP(S) 的流地址 \(URL(string: u)?.host ?? u.prefix(40).description)")
                 continue
             }

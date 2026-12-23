@@ -76,9 +76,9 @@ enum M3UImport {
     private static let allowedExtraHeaders: Set<String> = ["origin", "accept-language", "x-requested-with"]
     private static func extraHeaderName(_ key: String) -> String {
         switch key {
-        case "origin": "Origin"
-        case "accept-language": "Accept-Language"
-        default: "X-Requested-With"
+        case "origin": return "Origin"
+        case "accept-language": return "Accept-Language"
+        default: return "X-Requested-With"
         }
     }
     private static func setHeader(_ headers: inout [Header], _ name: String, _ value: String) {
